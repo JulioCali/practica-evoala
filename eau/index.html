@@ -28,10 +28,11 @@ svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .hero p{font-size:19px;opacity:.92;margin:8px 0 0}
 /* words */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
-.w{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 10px 12px 14px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;position:relative}
+.wr{display:flex;align-items:center;gap:10px}.wr .w{flex:1;min-width:0}
+.w{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;position:relative}
 .say{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;flex:1;min-width:0}
-.mic{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--v);display:grid;place-items:center;cursor:pointer}.mic svg{width:24px;height:24px;fill:#fff}
-.mic.on{animation:pulse 1s infinite}.w.ok .mic{background:var(--g)}@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+.mic{flex:none;width:54px;height:54px;box-shadow:0 4px 14px #6750d855;animation:pop .35s;border-radius:50%;border:0;background:var(--v);display:grid;place-items:center;cursor:pointer}.mic svg{width:24px;height:24px;fill:#fff}
+.mic.on{animation:pulse 1s infinite}.mic.ok{background:var(--g)}.mic[hidden]{display:none}@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
 .fb{display:block;font-size:13px;font-weight:600;margin-top:2px}.fb.good{color:var(--g)}.fb.bad{color:#e0628c}
 .w.done{border-color:var(--g)}
 .bub{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}.bub svg{width:30px;height:30px;fill:#fff}
@@ -129,7 +130,7 @@ const tts = (k, rate) => {
 };
 // 1. listen and repeat
 const heard = new Set(); let last = 0;
-$('grid').innerHTML = W.map((w, i) => `<div class="w" data-i="${i}"><button class="say" aria-label="Escuchar ${w.full}"><span class="bub" style="background:${C[i % 4]}">${ic(w.d)}</span><span><strong>${word(w)}</strong><small>= ${w.es}</small><em>Se lee: «${w.lee}»</em><b class="fb"></b></span></button><button class="mic" aria-label="Decir ${w.full}">${I.mic}</button></div>`).join('');
+$('grid').innerHTML = W.map((w, i) => `<div class="wr" data-i="${i}"><div class="w"><button class="say" aria-label="Escuchar ${w.full}"><span class="bub" style="background:${C[i % 4]}">${ic(w.d)}</span><span><strong>${word(w)}</strong><small>= ${w.es}</small><em>Se lee: «${w.lee}»</em><b class="fb"></b></span></button></div><button class="mic" hidden aria-label="Decir ${w.full}">${I.mic}</button></div>`).join('');
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '').replace(/(eaux?|aux?|aut|ot|oh)$/, 'o');   // homophones count: au = oh = eau, beau = bo
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const said = (i, alts) => {   // did the phone understand this word? (any of its guesses, homophones included)
@@ -137,19 +138,29 @@ const said = (i, alts) => {   // did the phone understand this word? (any of its
   return alts.some(a => { const ws = a.split(/[\s'’-]+/).map(norm), all = norm(a); return ws.includes(t) || all === t || (t.length > 2 && all.endsWith(t)); });
 };
 const fb = (card, txt, cls) => { const f = card.querySelector('.fb'); f.textContent = txt; f.className = 'fb ' + cls; };
+let rec = null;   // one recognizer at a time: starting a second one while the first runs fails on phones
 $('grid').onclick = e => {
-  const card = e.target.closest('.w'); if (!card) return; const i = +card.dataset.i;
-  if (!e.target.closest('.mic')) { say(i); heard.add(i); card.classList.add('done'); $('prog').style.width = heard.size * 10 + '%'; return; }
-  // check the pronunciation (needs the microphone: works on the hosted page, not inside some previews)
-  const m = card.querySelector('.mic');
+  const row = e.target.closest('.wr'); if (!row) return; const i = +row.dataset.i, card = row.querySelector('.w'), m = row.querySelector('.mic');
+  if (!e.target.closest('.mic')) {   // listen first; the mic shows up once the word has been heard
+    if (rec) rec.abort();
+    say(i); heard.add(i); card.classList.add('done'); $('prog').style.width = heard.size * 10 + '%';
+    const show = () => { m.hidden = false; }; audio.onended = show; setTimeout(show, 2500); return;
+  }
   if (!SR) return fb(card, 'Tu navegador no puede escucharte. Prueba con Chrome o Safari actualizado.', 'bad');
-  const r = new SR(); r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = false;
-  r.onresult = e => { const alts = [...e.results[0]].map(a => a.transcript);
-    if (said(i, alts)) { card.classList.add('ok'); fb(card, '¡Bien dicho! ✓', 'good'); }
-    else { fb(card, `Oí «${alts[0]}». Escucha y vuelve a intentarlo.`, 'bad'); setTimeout(() => say(i), 600); } };
-  r.onerror = e => fb(card, e.error === 'no-speech' ? 'No te oí. Habla más cerca del teléfono.' : 'No hay acceso al micrófono. Permítelo en tu navegador.', 'bad');
-  r.onend = () => m.classList.remove('on');
-  try { audio.pause(); r.start(); m.classList.add('on'); fb(card, 'Te escucho...', ''); } catch { fb(card, 'No hay acceso al micrófono aquí.', 'bad'); }
+  if (rec) rec.abort();
+  audio.pause(); speechSynthesis.cancel();
+  const r = new SR(); rec = r; r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true; r.continuous = false;
+  let alts = [], err = '';
+  r.onresult = e => { const res = e.results[e.results.length - 1]; alts = [...res].map(a => a.transcript); if (res.isFinal) r.stop(); };   // interim results too: iPhone often ends a one-word take without a final one
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    clearTimeout(r.t); m.classList.remove('on'); if (rec === r) rec = null;
+    if (err === 'aborted') return;
+    if (alts.length && said(i, alts)) { m.classList.add('ok'); fb(card, '¡Bien dicho! ✓', 'good'); }
+    else if (alts.length) { fb(card, `Oí «${alts[0]}». Escucha y vuelve a intentarlo.`, 'bad'); setTimeout(() => say(i), 600); }
+    else fb(card, err === 'not-allowed' || err === 'service-not-allowed' ? 'Permite el micrófono (en iPhone, activa también el Dictado: Ajustes > General > Teclado).' : 'No te oí. Toca el micro y di la palabra enseguida.', 'bad');
+  };
+  try { r.start(); m.classList.add('on'); fb(card, 'Te escucho...', ''); r.t = setTimeout(() => r.stop(), 4000); } catch { fb(card, 'No hay acceso al micrófono aquí.', 'bad'); }
 };
 window.__said = said;   // used by the self-test
 {
