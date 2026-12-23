@@ -55,6 +55,7 @@ svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .reel{flex:1.25;display:flex;justify-content:flex-end;align-items:center;color:#272936;overflow:hidden}
 .reel span{display:block;transition:transform .15s}.spin span{filter:blur(2px);opacity:.7}
 .fix{flex:1;display:flex;align-items:center;background:#edebfb;color:var(--v)}
+.cheer{flex:1;display:grid;place-items:center;text-align:center;color:var(--v);font-size:clamp(30px,9vw,46px);line-height:1.15;animation:pop .4s}.cheer small{display:block;font-size:.5em;color:#272936}@keyframes pop{from{transform:scale(.6);opacity:0}}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .opts button{background:#ffffff26;color:#fff;font-size:20px;border-radius:18px;padding:10px 4px}
 .opts .ok{background:var(--g)}.opts .no{background:#e0628c}
@@ -159,13 +160,14 @@ let tick;
 const reel = (t, spin) => { clearInterval(tick); const show = x => $('reel').innerHTML = `<span>${x}</span>`; show(t); $('reel').classList.toggle('spin', spin); let k = 0; if (spin && !matchMedia('(prefers-reduced-motion:reduce)').matches) tick = setInterval(() => show(W[k++ % 10].p), 80); };
 function next() {
   if (round === 0) { order = shuffle([...W.keys()]); score = 0; }
-  if (round === 10) { reel('🎉', false); $('msg').textContent = score === 10 ? '¡JACKPOT! 10/10' : `${score}/10. ¡Otra vez para el jackpot!`; $('go').textContent = 'Jugar otra vez'; $('opts').innerHTML = ''; round = 0; return; }
+  if (round === 10) { clearInterval(tick); win.innerHTML = `<div class="cheer"><div>${score === 10 ? '🎉 ¡Jackpot!' : score >= 7 ? '👏 ¡Muy bien!' : '💪 ¡Sigue así!'}<small>${score}/10 palabras</small></div></div>`; $('msg').textContent = score === 10 ? '¡Lo lograste! 🍊' : '¡Otra vez para el jackpot!'; $('go').textContent = 'Jugar otra vez'; $('opts').innerHTML = ''; round = 0; return; }
   cur = order[round]; busy = false; reel(W[0].p, true); $('msg').textContent = '¿Qué palabra oíste?';
   const o = shuffle([cur, ...shuffle([...W.keys()].filter(k => k !== cur)).slice(0, 2)]);
   $('opts').innerHTML = o.map(k => `<button data-k="${k}">${W[k].p}<v>eau</v></button>`).join('');
   $('go').textContent = 'Escuchar otra vez'; say(cur);
 }
-$('go').onclick = () => (cur < 0 || round === 0 && !$('opts').innerHTML) ? next() : say(cur);
+const win = document.querySelector('.win'), winHTML = win.innerHTML;
+$('go').onclick = () => { if (!$('reel')) win.innerHTML = winHTML; (cur < 0 || round === 0 && !$('opts').innerHTML) ? next() : say(cur); };   // the end screen replaced the reel: put it back
 $('opts').onclick = e => {
   const b = e.target.closest('button'); if (!b || busy) return; busy = true;
   const ok = +b.dataset.k === cur; b.className = ok ? 'ok' : 'no';
