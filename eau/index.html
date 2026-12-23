@@ -131,7 +131,7 @@ const tts = (k, rate) => {
 // 1. listen and repeat
 const heard = new Set(); let last = 0;
 $('grid').innerHTML = W.map((w, i) => `<div class="wr" data-i="${i}"><div class="w"><button class="say" aria-label="Escuchar ${w.full}"><span class="bub" style="background:${C[i % 4]}">${ic(w.d)}</span><span><strong>${word(w)}</strong><small>= ${w.es}</small><em>Se lee: «${w.lee}»</em><b class="fb"></b></span></button></div><button class="mic" hidden aria-label="Decir ${w.full}">${I.mic}</button></div>`).join('');
-const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '').replace(/(eaux?|aux?|aut|ot|oh)$/, 'o');   // homophones count: au = oh = eau, beau = bo
+const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '').replace(/^h/, '').replace(/(eaux?|aux?|aut|ot|oh)$/, 'o');   // homophones count: au = oh = haut = eau, beau = bo
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const said = (i, alts) => {   // did the phone understand this word? (any of its guesses, homophones included)
   const t = norm(W[i].full);
@@ -150,17 +150,20 @@ $('grid').onclick = e => {
   if (rec) rec.abort();
   audio.pause(); speechSynthesis.cancel();
   const r = new SR(); rec = r; r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true; r.continuous = false;
-  let alts = [], err = '';
-  r.onresult = e => { const res = e.results[e.results.length - 1]; alts = [...res].map(a => a.transcript); if (res.isFinal) r.stop(); };   // interim results too: iPhone often ends a one-word take without a final one
+  let alts = [], err = '', heardYou = false;
+  const ready = () => { if (rec === r) fb(card, '¡Habla ahora!', ''); };
+  r.onstart = r.onaudiostart = ready; r.onspeechstart = r.onnomatch = () => { heardYou = true; };   // Android needs a moment after the tap: only ask for the word once it listens
+  r.onresult = e => { const res = e.results[e.results.length - 1]; alts = [...new Set([...[...res].map(a => a.transcript.trim()).filter(Boolean), ...alts])]; if (res.isFinal) r.stop(); };   // interim results too, every guess kept: iPhone often ends without a final one, Android on an empty one
   r.onerror = e => { err = e.error; };
   r.onend = () => {
     clearTimeout(r.t); m.classList.remove('on'); if (rec === r) rec = null;
     if (err === 'aborted') return;
     if (alts.length && said(i, alts)) { m.classList.add('ok'); fb(card, '¡Bien dicho! ✓', 'good'); }
     else if (alts.length) { fb(card, `Oí «${alts[0]}». Escucha y vuelve a intentarlo.`, 'bad'); setTimeout(() => say(i), 600); }
-    else fb(card, err === 'not-allowed' || err === 'service-not-allowed' ? 'Permite el micrófono (en iPhone, activa también el Dictado: Ajustes > General > Teclado).' : 'No te oí. Toca el micro y di la palabra enseguida.', 'bad');
+    else fb(card, err === 'not-allowed' || err === 'service-not-allowed' ? 'Permite el micrófono (en iPhone, activa también el Dictado: Ajustes > General > Teclado).' : err === 'network' ? 'El teléfono necesita internet para escucharte.' : err === 'language-not-supported' ? 'Tu teléfono no tiene el francés para reconocer la voz.' : heardYou ? 'Te oí, pero el teléfono no reconoció la palabra. Compárate con el audio.' : 'No te oí. Espera a ver «¡Habla ahora!» y di la palabra.', heardYou && (!err || err === 'no-speech') ? '' : 'bad');
+    if (!alts.length && heardYou && (!err || err === 'no-speech')) setTimeout(() => say(i), 600);
   };
-  try { r.start(); m.classList.add('on'); fb(card, 'Te escucho...', ''); r.t = setTimeout(() => r.stop(), 4000); } catch { fb(card, 'No hay acceso al micrófono aquí.', 'bad'); }
+  try { r.start(); m.classList.add('on'); fb(card, 'Espera...', ''); r.t = setTimeout(() => r.stop(), 8000); } catch { fb(card, 'No hay acceso al micrófono aquí.', 'bad'); }
 };
 window.__said = said;   // used by the self-test
 {
