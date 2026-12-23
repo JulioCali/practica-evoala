@@ -28,13 +28,16 @@ svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .hero p{font-size:19px;opacity:.92;margin:8px 0 0}
 /* words */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
-.w{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;position:relative}
-.w.done{border-color:var(--g)}.w.done::after{content:"✓";position:absolute;top:8px;right:12px;color:var(--g);font-weight:700}
+.w{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 10px 12px 14px;display:flex;align-items:center;gap:10px;text-align:left;width:100%;position:relative}
+.say{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.mic{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--v);display:grid;place-items:center;cursor:pointer}.mic svg{width:24px;height:24px;fill:#fff}
+.mic.on{animation:pulse 1s infinite}.w.ok .mic{background:var(--g)}@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+.fb{display:block;font-size:13px;font-weight:600;margin-top:2px}.fb.good{color:var(--g)}.fb.bad{color:#e0628c}
+.w.done{border-color:var(--g)}
 .bub{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}.bub svg{width:30px;height:30px;fill:#fff}
 .w strong{display:block;font-size:21px;line-height:1.2}.w small{display:block;color:var(--mute);font-size:14px}
 .w em{font-style:normal;color:var(--o);font-size:14px;font-weight:600}
 .bar{height:10px;background:var(--vl);border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
-.rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;background:var(--card);border:2px dashed var(--line);border-radius:22px;padding:14px}
 /* slot */
 .slot{background:linear-gradient(160deg,#5a3fb0,#8f58d6);border-radius:32px;padding:18px;margin-top:14px;color:#fff;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:12px}
@@ -72,14 +75,9 @@ footer a{color:var(--v);font-weight:700}
 </header>
 <main>
   <h2>1. Escucha y <v>repite</v></h2>
-  <p class="mute">Toca cada palabra para oírla. Repítela en voz alta, bien redondo y sin «u» al final.</p>
+  <p class="mute">Toca cada palabra para oírla. Luego toca el micro y dila: te digo si suena bien. Redondo y sin «u» al final.</p>
   <div class="grid" id="grid"></div>
   <div class="bar"><i id="prog"></i></div>
-  <div class="rec" id="rec">
-    <button class="btn" id="recBtn"></button>
-    <button class="btn alt" id="mine" hidden>Mi voz</button>
-    <span class="mute" id="recTxt">Grábate diciendo la última palabra y compárala.</span>
-  </div>
 
   <h2>2. La <v>tragamonedas</v></h2>
   <p class="mute">La palabra que oyes termina en EAU. Elige cómo empieza y la máquina la completa.</p>
@@ -130,21 +128,29 @@ const tts = (k, rate) => {
 };
 // 1. listen and repeat
 const heard = new Set(); let last = 0;
-$('grid').innerHTML = W.map((w, i) => `<button class="w" data-i="${i}"><span class="bub" style="background:${C[i % 4]}">${ic(w.d)}</span><span><strong>${word(w)}</strong><small>= ${w.es}</small><em>Se lee: «${w.lee}»</em></span></button>`).join('');
-$('grid').onclick = e => { const b = e.target.closest('.w'); if (!b) return; last = +b.dataset.i; say(last); heard.add(last); b.classList.add('done'); $('prog').style.width = heard.size * 10 + '%'; $('recTxt').textContent = `Grábate diciendo «${W[last].full}» y compárala.`; };
-// record yourself (needs the microphone: works on the hosted page, not inside some previews)
-let mine = null, recording = null;
-$('recBtn').innerHTML = I.mic + 'Grabarme (3 s)';
-$('recBtn').onclick = async () => {
-  if (recording) return;
-  try {
-    const st = await navigator.mediaDevices.getUserMedia({ audio: true }), r = new MediaRecorder(st), ch = [];
-    recording = r; r.ondataavailable = e => ch.push(e.data);
-    r.onstop = () => { st.getTracks().forEach(t => t.stop()); mine = URL.createObjectURL(new Blob(ch, { type: r.mimeType })); recording = null; $('recBtn').innerHTML = I.mic + 'Otra vez'; $('mine').hidden = false; $('recTxt').textContent = 'Escucha tu voz, luego el modelo.'; new Audio(mine).play().then(() => {}).catch(() => {}); setTimeout(() => say(last), 3200); };
-    r.start(); $('recBtn').textContent = 'Grabando...'; setTimeout(() => r.stop(), 3000);
-  } catch { $('recTxt').textContent = 'No hay acceso al micrófono aquí. Repite en voz alta después del modelo.'; }
+$('grid').innerHTML = W.map((w, i) => `<div class="w" data-i="${i}"><button class="say" aria-label="Escuchar ${w.full}"><span class="bub" style="background:${C[i % 4]}">${ic(w.d)}</span><span><strong>${word(w)}</strong><small>= ${w.es}</small><em>Se lee: «${w.lee}»</em><b class="fb"></b></span></button><button class="mic" aria-label="Decir ${w.full}">${I.mic}</button></div>`).join('');
+const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '').replace(/(eaux?|aux?|aut|ot|oh)$/, 'o');   // homophones count: au = oh = eau, beau = bo
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const said = (i, alts) => {   // did the phone understand this word? (any of its guesses, homophones included)
+  const t = norm(W[i].full);
+  return alts.some(a => { const ws = a.split(/[\s'’-]+/).map(norm), all = norm(a); return ws.includes(t) || all === t || (t.length > 2 && all.endsWith(t)); });
 };
-$('mine').onclick = () => mine && new Audio(mine).play().catch(() => {});
+const fb = (card, txt, cls) => { const f = card.querySelector('.fb'); f.textContent = txt; f.className = 'fb ' + cls; };
+$('grid').onclick = e => {
+  const card = e.target.closest('.w'); if (!card) return; const i = +card.dataset.i;
+  if (!e.target.closest('.mic')) { say(i); heard.add(i); card.classList.add('done'); $('prog').style.width = heard.size * 10 + '%'; return; }
+  // check the pronunciation (needs the microphone: works on the hosted page, not inside some previews)
+  const m = card.querySelector('.mic');
+  if (!SR) return fb(card, 'Tu navegador no puede escucharte. Prueba con Chrome o Safari actualizado.', 'bad');
+  const r = new SR(); r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = false;
+  r.onresult = e => { const alts = [...e.results[0]].map(a => a.transcript);
+    if (said(i, alts)) { card.classList.add('ok'); fb(card, '¡Bien dicho! ✓', 'good'); }
+    else { fb(card, `Oí «${alts[0]}». Escucha y vuelve a intentarlo.`, 'bad'); setTimeout(() => say(i), 600); } };
+  r.onerror = e => fb(card, e.error === 'no-speech' ? 'No te oí. Habla más cerca del teléfono.' : 'No hay acceso al micrófono. Permítelo en tu navegador.', 'bad');
+  r.onend = () => m.classList.remove('on');
+  try { audio.pause(); r.start(); m.classList.add('on'); fb(card, 'Te escucho...', ''); } catch { fb(card, 'No hay acceso al micrófono aquí.', 'bad'); }
+};
+window.__said = said;   // used by the self-test
 {
 // 2. slot machine: hear a word, pick its beginning
 let order = [], round = 0, score = 0, cur = -1, busy = false;
@@ -196,8 +202,6 @@ $('slow').onclick = () => say('f', .75); $('norm').onclick = () => say('f');
 // say it, get a mark: the phone's speech recognition writes what it understood, we count the words it found
 {
 const TW = ['Sur', 'le', 'bateau', 'il', 'y', 'a', 'un', 'gâteau', 'et', 'un', 'cadeau'];
-const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '').replace(/(eaux?|aux?|ot|oh)$/, 'o');   // homophones count: au = oh = eau, beau = bo
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $('tw').innerHTML = I.mic + 'Grabarme';
 function mark(alts) {
   const best = alts.map(a => { const got = a.split(/\s+/).map(norm), hit = TW.map(w => { const k = got.indexOf(norm(w)); if (k < 0) return false; got.splice(k, 1); return true; }); return hit; }).sort((a, b) => b.filter(Boolean).length - a.filter(Boolean).length)[0];
