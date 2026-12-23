@@ -88,7 +88,7 @@ footer a{color:var(--v);font-weight:700}
     <div class="win"><div class="reel" id="reel"><span>?</span></div><div class="fix">eau</div></div>
     <div class="opts" id="opts"></div>
     <div class="msg" id="msg"></div>
-    <button class="btn alt" id="go">Tirar la palanca</button>
+    <button class="btn alt" id="go">Comenzar</button>
   </div>
 
   <h2>3. ¿Cuál <v>oíste</v>?</h2>
@@ -153,7 +153,7 @@ let tick;
 const reel = (t, spin) => { clearInterval(tick); const show = x => $('reel').innerHTML = `<span>${x}</span>`; show(t); $('reel').classList.toggle('spin', spin); let k = 0; if (spin && !matchMedia('(prefers-reduced-motion:reduce)').matches) tick = setInterval(() => show(W[k++ % 10].p), 80); };
 function next() {
   if (round === 0) { order = shuffle([...W.keys()]); score = 0; }
-  if (round === 10) { reel('¡bravo!', false); $('msg').textContent = score === 10 ? '¡JACKPOT! 10/10' : `${score}/10. ¡Otra vez para el jackpot!`; $('go').textContent = 'Jugar otra vez'; $('opts').innerHTML = ''; round = 0; return; }
+  if (round === 10) { reel('🎉', false); $('msg').textContent = score === 10 ? '¡JACKPOT! 10/10' : `${score}/10. ¡Otra vez para el jackpot!`; $('go').textContent = 'Jugar otra vez'; $('opts').innerHTML = ''; round = 0; return; }
   cur = order[round]; busy = false; reel(W[0].p, true); $('msg').textContent = '¿Qué palabra oíste?';
   const o = shuffle([cur, ...shuffle([...W.keys()].filter(k => k !== cur)).slice(0, 2)]);
   $('opts').innerHTML = o.map(k => `<button data-k="${k}">${W[k].p}<v>eau</v></button>`).join('');
