@@ -63,8 +63,8 @@ footer a{color:var(--v);font-weight:700}
 .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
 .tiles button{width:52px;height:52px;border-radius:16px;background:#ffffff2e;color:#fff;font-size:26px;font-weight:700}.tiles button:disabled{opacity:.2}
 .shop{display:flex;align-items:center;gap:12px;background:#fff;color:#272936;border-radius:22px;padding:12px 14px;margin-top:12px;text-align:left}
-.shop>span:nth-child(2){flex:1}.shop strong{display:block;font-size:19px;line-height:1.2}.shop small{color:#6f6d7c}
-.shop output{font-size:30px;font-weight:700;color:#6750d8;white-space:nowrap}.shop output.good{color:#1f7a45}.shop output.bad{color:#c2336a}
+.shop>span:nth-child(2){flex:1}.shop strong{display:block;font-size:19px;line-height:1.5}.shop small{color:#6f6d7c;display:block;line-height:1.35}.shop i{font-style:normal}
+.shop output{display:inline-block;min-width:2.2em;text-align:center;padding:0 6px;border-radius:9px;background:#edebfb;color:#6750d8;font-size:22px;border-bottom:3px solid #cfc8f5}.shop output.good{background:#d9f2e2;color:#1f7a45;border-color:#1f7a45}.shop output.bad{background:#fbdfe9;color:#c2336a;border-color:#c2336a}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pad button{background:#ffffff26;color:#fff;font-size:24px;font-weight:700;border-radius:16px;min-height:54px;display:grid;place-items:center}.pad .ok{background:#fff;color:#6750d8}
 .say{all:unset;display:block;background:#fff;color:#6750d8;border-radius:22px;font-size:clamp(80px,26vw,130px);font-weight:700;line-height:1.35;margin-top:12px}
 .time{height:10px;border-radius:9px;background:#ffffff33;margin-top:12px;overflow:hidden}.time i{display:block;height:100%;width:0;background:#ffd28a}
@@ -245,19 +245,20 @@ g.play.onclick = e => {
 // ---- 4. hear a price, type it
 {
 const SHOP = [[3, 'le café', 'el café', 'coffee', '#a0622d'], [15, 'le gâteau', 'el pastel', 'cake', '#d1487a'], [12, 'le fromage', 'el queso', 'cheese', '#c97a12'], [24, 'les fleurs', 'las flores', 'flower', '#d1487a'], [31, 'le livre', 'el libro', 'book', '#2f7fbd'], [46, 'le sac', 'el bolso', 'bag', '#8f58d6'], [68, 'le parfum', 'el perfume', 'perfume', '#17867a'], [75, 'la montre', 'el reloj', 'watch', '#3d4152'], [82, 'les chaussures', 'los zapatos', 'shoe', '#2f7fbd'], [99, 'le vélo', 'la bicicleta', 'bike', '#2f9457']];
-const phrase = s => `${s[1][0].toUpperCase() + s[1].slice(1)}, c'est <v>${fr(s[0])} euros</v>.`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const phrase = s => `${cap(s[1])}, c'est <v>${fr(s[0])} euros</v>.`;
 let typed = '';
 const g = game('g4', { invite: 'Toca «Comenzar» y escucha.', items: () => [...shuffle(SHOP.slice(0, 5)), ...shuffle(SHOP.slice(5))], hear: g => say('p' + g.item[0], phrase(g.item).replace(/<\/?v>/g, '')), ask(g, r) {
   typed = ''; g.msg.textContent = `${r + 1} de 10: ¿cuánto cuesta?`;
-  g.play.innerHTML = `<div class="shop"><span class="bub" style="background:${g.item[4]}">${I[g.item[3]]}</span><span><strong>${g.item[1]}</strong><small>${g.item[2]}</small></span><output></output></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'].map(k => `<button data-k="${k}" ${k === 'del' ? `aria-label="Borrar">${I.del}` : k === 'ok' ? 'class="ok">OK' : '>' + k}</button>`).join('')}</div>`; price();
+  g.play.innerHTML = `<div class="shop"><span class="bub" style="background:${g.item[4]}">${I[g.item[3]]}</span><span><strong>${cap(g.item[1])}, c'est <output></output> euros.</strong><small>= ${cap(g.item[2])} ${/^l[oa]s /.test(g.item[2]) ? 'están' : 'está'} en <i>…</i> euros.</small></span></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'].map(k => `<button data-k="${k}" ${k === 'del' ? `aria-label="Borrar">${I.del}` : k === 'ok' ? 'class="ok">OK' : '>' + k}</button>`).join('')}</div>`; price();
 } });
-const price = cls => { const o = g.play.querySelector('output'); o.textContent = (typed || '?') + ' €'; if (cls) o.className = cls; };
+const price = cls => { const o = g.play.querySelector('output'); o.textContent = typed || '…'; if (cls) o.className = cls; };
 g.play.onclick = e => {
   const k = e.target.closest('.pad button')?.dataset.k; if (!k || !g.live()) return;
   if (k === 'del') typed = typed.slice(0, -1); else if (k !== 'ok') typed = (typed + k).replace(/^0+/, '').slice(0, 3);
   if (k !== 'ok' || !typed) return price();
-  const ok = +typed === g.item[0]; price(ok ? 'good' : 'bad');
-  g.done(ok, (ok ? '¡Sí! ' : `Eran ${g.item[0]} €. `) + phrase(g.item), ok ? 2200 : 3600); if (!ok) say('p' + g.item[0]);
+  const ok = +typed === g.item[0]; price(ok ? 'good' : 'bad'); g.play.querySelector('.shop i').textContent = g.item[0];
+  g.done(ok, (ok ? '¡Sí! ' : 'Era ') + show(g.item[0]), ok ? 2200 : 3600); if (!ok) say('p' + g.item[0]);
 };
 }
 
