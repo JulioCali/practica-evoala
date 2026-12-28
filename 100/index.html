@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Números de 1 a 100 en francés · Práctica Evoala</title>
+<meta name="claude:search" content="Página de práctica de los números franceses de 1 a 100 para hispanohablantes. Lista deslizable con escritura, pronunciación y audio, juego para elegir el número oído entre tres, completar la ortografía, escribir precios oídos y decir el número al micrófono. Estilo violeta y naranja de Evoala, pensada para el celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f7fd,#15131f);--card:light-dark(#fff,#221f30);--ink:light-dark(#272936,#f1effa);--mute:light-dark(#6f6d7c,#aaa7ba);--line:light-dark(#e7e5f1,#34304a);--v:#6750d8;--vl:light-dark(#edebfb,#2c2748);--o:#eea33f;--g:#3fae6a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:0 16px 48px}
+h1,h2{line-height:1.05;margin:0}h2{font-size:30px;margin:44px 0 6px}
+p{margin:0 0 12px}.mute{color:var(--mute)}
+v{color:var(--v);font-style:normal}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:600;border:0;cursor:pointer;color:inherit;background:none;min-height:44px;border-radius:999px}
+button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.btn{background:var(--v);color:#fff;padding:10px 22px;display:inline-flex;align-items:center;gap:8px}
+.btn.alt{background:var(--vl);color:var(--v)}
+svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
+.hero{background:var(--v);color:#fff;padding:22px 16px 30px;text-align:center;border-radius:0 0 36px 36px}
+.hero img{width:120px;display:block;margin:0 auto 6px;filter:drop-shadow(0 6px 14px #0003)}
+.rec{margin-top:14px}.big{white-space:nowrap;font-size:clamp(40px,14vw,120px);font-weight:700;letter-spacing:-.02em;line-height:1}
+.big b{color:#ffd28a}
+.hero p{font-size:19px;opacity:.92;margin:8px 0 0}
+.bub{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}.bub svg{width:30px;height:30px;fill:#fff}
+.slot{background:linear-gradient(160deg,#5a3fb0,#8f58d6);border-radius:32px;padding:18px;margin-top:14px;color:#fff;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:12px}
+.top span{background:#fff;color:var(--v);border-radius:99px;padding:2px 14px}
+.msg{min-height:28px;margin-top:12px;font-weight:600;font-size:18px}.msg v{color:#ffd28a}
+.cheer{flex:1;display:grid;place-items:center;text-align:center;color:var(--v);font-size:clamp(30px,9vw,46px);line-height:1.15;animation:pop .4s}.cheer small{display:block;font-size:.5em;color:#272936}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.opts v{color:#ffd28a}.opts button{background:#ffffff26;color:#fff;font-size:clamp(16px,4.6vw,20px);border-radius:18px;padding:10px 4px}
+.opts .ok{background:var(--g)}.opts .no{background:#e0628c}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+footer{text-align:center;margin-top:48px}
+footer a{color:var(--v);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* wheel */
+.tens{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;margin-top:14px;position:relative}
+.tens button{flex:none;min-width:52px;padding:6px 12px;font-weight:700;color:var(--c);background:var(--card);border:2px solid var(--line);color:light-dark(var(--c),var(--ink))}
+.tens .on{background:var(--c);border-color:var(--c);color:#fff}
+.wheel{height:380px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:152px 0;margin:10px 0 0;background:var(--card);border:2px solid var(--line);border-radius:26px;mask-image:linear-gradient(#0003,#000 34%,#000 66%,#0003);-webkit-mask-image:linear-gradient(#0003,#000 34%,#000 66%,#0003)}
+.tens::-webkit-scrollbar,.wheel::-webkit-scrollbar{display:none}
+.num{scroll-snap-align:center;height:76px;width:100%;border-radius:0;display:flex;align-items:center;gap:14px;padding:0 16px;text-align:left;opacity:.5;transition:opacity .2s}
+.num>b{font-size:30px;width:58px;text-align:center;flex:none;transition:font-size .2s}
+.num>span{flex:1}.num strong{display:block;font-size:18px;line-height:1.2}.num em{font-style:normal;color:var(--mute);font-size:14px;line-height:1.4;font-weight:500;display:none}
+.num small{color:var(--v);font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;display:none}
+.num.on{opacity:1;background:var(--vl)}.num.on>b{font-size:38px;width:64px}.num.on strong{font-size:19px}.num.on em,.num.on small{display:block}
+.tip{font-size:14px;margin-top:14px}.tip b{color:var(--ink)}
+/* games */
+.slot v,.msg v{color:#ffd28a}.slot .btn.alt{background:#fff;color:#6750d8}
+.top span.score{margin-left:auto;color:#6750d8}
+.msg{line-height:1.35}
+#g2 .opts button{font-size:clamp(28px,9vw,40px);font-weight:700;padding:14px 4px}
+.cheer{background:#fff;border-radius:22px;padding:18px;margin-top:12px;color:#6750d8}#g2 .cheer{grid-column:1/-1}
+.word{background:#fff;color:#272936;border-radius:22px;padding:14px 10px 18px;margin-top:12px;font-size:clamp(25px,7.4vw,42px);font-weight:700;line-height:1.7}
+.cell{min-height:0;width:1.05em;height:1.45em;margin:0 2px;padding:0;border-radius:8px;background:#edebfb;color:#6750d8;font-weight:700;line-height:1;vertical-align:middle;border-bottom:3px solid #cfc8f5}
+.cell.next{border-color:#eea33f}.cell.bad{background:#fbdfe9;color:#c2336a;border-color:#c2336a;animation:shake .3s}
+.good .cell{background:#d9f2e2;color:#1f7a45;border-color:#1f7a45}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.tiles button{width:52px;height:52px;border-radius:16px;background:#ffffff2e;color:#fff;font-size:26px;font-weight:700}.tiles button:disabled{opacity:.2}
+.shop{display:flex;align-items:center;gap:12px;background:#fff;color:#272936;border-radius:22px;padding:12px 14px;margin-top:12px;text-align:left}
+.shop>span:nth-child(2){flex:1}.shop strong{display:block;font-size:19px;line-height:1.2}.shop small{color:#6f6d7c}
+.shop output{font-size:30px;font-weight:700;color:#6750d8;white-space:nowrap}.shop output.good{color:#1f7a45}.shop output.bad{color:#c2336a}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pad button{background:#ffffff26;color:#fff;font-size:24px;font-weight:700;border-radius:16px;min-height:54px;display:grid;place-items:center}.pad .ok{background:#fff;color:#6750d8}
+.say{all:unset;display:block;background:#fff;color:#6750d8;border-radius:22px;font-size:clamp(80px,26vw,130px);font-weight:700;line-height:1.35;margin-top:12px}
+.time{height:10px;border-radius:9px;background:#ffffff33;margin-top:12px;overflow:hidden}.time i{display:block;height:100%;width:0;background:#ffd28a}
+.mid{justify-content:center;min-height:46px}
+</style></head><body>
+<header class="hero">
+  <img src="evo.png" alt="Evo, la mascota de Evoala">
+  <div class="big">1 a <b>100</b></div>
+  <p>Los números en francés: escúchalos, escríbelos y dilos.</p>
+</header>
+<main>
+  <h2>1. Escucha los <v>números</v></h2>
+  <p class="mute">Desliza la lista y toca un número para oírlo.</p>
+  <div class="tens" id="tens" role="group" aria-label="Ir a una decena"></div>
+  <div class="wheel" id="wheel"></div>
+  <div class="row"><button class="btn" id="hear"></button><button class="btn alt" id="auto"></button></div>
+  <p class="mute tip">La <b>z</b> zumba, como una abeja. En <b>an</b> y <b>on</b>, la <b>n</b> casi no se oye. En <b>de</b> (2) y <b>nef</b> (9), di la <b>e</b> con los labios redondos.</p>
+
+  <h2>2. ¿Qué número <v>oíste</v>?</h2>
+  <p class="mute">Escucha y elige entre los tres. Cada vez son más difíciles.</p>
+  <div class="slot" id="g2"><div class="top"><button class="btn alt go"></button><span class="score"></span></div><div class="msg" aria-live="polite"></div><div class="opts play"></div></div>
+
+  <h2>3. Completa la <v>palabra</v></h2>
+  <p class="mute">Escucha el número y toca las letras que faltan, en orden.</p>
+  <div class="slot" id="g3"><div class="top"><button class="btn alt go"></button><span class="score"></span></div><div class="msg" aria-live="polite"></div><div class="play"></div></div>
+
+  <h2>4. ¿Cuánto <v>cuesta</v>?</h2>
+  <p class="mute">Estás de compras. Escucha el precio y escríbelo.</p>
+  <div class="slot" id="g4"><div class="top"><button class="btn alt go"></button><span class="score"></span></div><div class="msg" aria-live="polite"></div><div class="play"></div></div>
+
+  <h2>5. ¡Dilo <v>tú</v>!</h2>
+  <p class="mute">Mira el número y dilo en francés antes de que se acabe el tiempo.</p>
+  <div class="slot" id="g5"><div class="top"><button class="btn alt go"></button><span class="score"></span></div><div class="msg" aria-live="polite"></div><div class="play"></div></div>
+
+  <footer><p>¿Te gustó? Cada semana, algo nuevo para practicar.</p>
+  <p><a href="https://www.instagram.com/evoala_frances/">Síguenos en Instagram: @evoala_frances</a></p></footer>
+</main>
+<script>
+const ic = d => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = { play: ic('M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z'),
+  pause: ic('M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z'),
+  mic: ic('M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z'),
+  coffee: ic('M208,80H32a8,8,0,0,0-8,8v48a96.3,96.3,0,0,0,32.54,72H32a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16H183.46a96.59,96.59,0,0,0,27-40.09A40,40,0,0,0,248,128v-8A40,40,0,0,0,208,80Zm24,48a24,24,0,0,1-17.2,23,95.78,95.78,0,0,0,1.2-15V97.38A24,24,0,0,1,232,120ZM112,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm32,0V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0ZM80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Z'),
+  cake: ic('M208,88H136V79a32.06,32.06,0,0,0,24-31c0-28-26.44-45.91-27.56-46.66a8,8,0,0,0-8.88,0C122.44,2.09,96,20,96,48a32.06,32.06,0,0,0,24,31v9H48a24,24,0,0,0-24,24v23.33a40.84,40.84,0,0,0,8,24.24V200a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V159.57a40.84,40.84,0,0,0,8-24.24V112A24,24,0,0,0,208,88ZM112,48c0-13.57,10-24.46,16-29.79,6,5.33,16,16.22,16,29.79a16,16,0,0,1-32,0Zm104,87.33c0,13.25-10.46,24.31-23.32,24.66A24,24,0,0,1,168,136a8,8,0,0,0-16,0,24,24,0,0,1-48,0,8,8,0,0,0-16,0,24,24,0,0,1-24.68,24C50.46,159.64,40,148.58,40,135.33V112a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Z'),
+  cheese: ic('M184,32a7.81,7.81,0,0,0-2.3.34l-160,48h0A8,8,0,0,0,16,88v16a8,8,0,0,0,8,8h7.46c13.45,0,24.79,11,24.54,24.46A24,24,0,0,1,32,160H24a8,8,0,0,0-8,8v24a8,8,0,0,0,8,8H224a16,16,0,0,0,16-16V88A56.06,56.06,0,0,0,184,32ZM80,184a32,32,0,0,1,64,0Zm88-48a32,32,0,0,1-31-40h62a32,32,0,0,1-31,40ZM78.51,80,185.12,48a40.06,40.06,0,0,1,38.07,32Z'),
+  flower: ic('M208,48a87.48,87.48,0,0,0-35.36,7.43c-15.1-25.37-39.92-38-41.06-38.59a8,8,0,0,0-7.16,0c-1.14.58-26,13.22-41.06,38.59A87.48,87.48,0,0,0,48,48a8,8,0,0,0-8,8V96a88.11,88.11,0,0,0,80,87.63v35.43L83.58,200.84a8,8,0,1,0-7.16,14.32l48,24a8,8,0,0,0,7.16,0l48-24a8,8,0,0,0-7.16-14.32L136,219.06V183.63A88.11,88.11,0,0,0,216,96V56A8,8,0,0,0,208,48ZM56,96V64.44A72.1,72.1,0,0,1,120,136v31.56A72.1,72.1,0,0,1,56,96Zm144,0a72.1,72.1,0,0,1-64,71.56V136a72.1,72.1,0,0,1,64-71.56Z'),
+  book: ic('M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z'),
+  bag: ic('M239.89,198.12l-14.26-120a16,16,0,0,0-16-14.12H176a48,48,0,0,0-96,0H46.33a16,16,0,0,0-16,14.12l-14.26,120A16,16,0,0,0,20,210.6a16.13,16.13,0,0,0,12,5.4H223.92A16.13,16.13,0,0,0,236,210.6,16,16,0,0,0,239.89,198.12ZM96,104a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Zm32-72a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm48,72a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Z'),
+  perfume: ic('M200,80a8,8,0,0,0,8-8,56.06,56.06,0,0,0-56-56H80A16,16,0,0,0,64,32V80a24,24,0,0,1-24,24,8,8,0,0,0,0,16A40,40,0,0,0,80,80h32v24.62a23.87,23.87,0,0,1-9,18.74L87,136.15a39.79,39.79,0,0,0-15,31.23V224a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V211.47A270.88,270.88,0,0,0,174,80ZM80,32h72a40.08,40.08,0,0,1,39.2,32H80Z'),
+  watch: ic('M175.3,63.53l-6.24-34.38A16,16,0,0,0,153.32,16H102.68A16,16,0,0,0,86.94,29.15L80.7,63.53a79.9,79.9,0,0,0,0,128.94l6.24,34.38A16,16,0,0,0,102.68,240h50.64a16,16,0,0,0,15.74-13.15l6.24-34.38a79.9,79.9,0,0,0,0-128.94ZM102.68,32h50.64l3.91,21.55a79.75,79.75,0,0,0-58.46,0Zm50.64,192H102.68l-3.91-21.55a79.75,79.75,0,0,0,58.46,0ZM168,136H128a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16Z'),
+  shoe: ic('M228.65,129.11l-28.06-9.35a4,4,0,0,0-2.63,0l-43.23,15.72A8.14,8.14,0,0,1,152,136a8,8,0,0,1-7.71-5.88,8.17,8.17,0,0,1,5.22-9.73L168,113.67a2.54,2.54,0,0,0-.06-4.8,23.93,23.93,0,0,1-8.8-5.25,4,4,0,0,0-4.17-.91l-24.22,8.8a8,8,0,0,1-10.44-5.39,8.17,8.17,0,0,1,5.22-9.73L146,88.93a4,4,0,0,0,2.31-5.34l-3.06-7.16a4,4,0,0,0-5.05-2.19l-25.5,9.27a8,8,0,0,1-10.44-5.39,8.17,8.17,0,0,1,5.22-9.73l24-8.73a4,4,0,0,0,2.31-5.33L130.39,41.6s0-.07,0-.1A16,16,0,0,0,110.25,33L34.53,60.49A16.05,16.05,0,0,0,24,75.53V192a16,16,0,0,0,16,16H240a16,16,0,0,0,16-16V167.06A40,40,0,0,0,228.65,129.11ZM240,192H40V176H240Z'),
+  bike: ic('M54.46,164.71,82.33,126.5a48,48,0,1,1-12.92-9.44L41.54,155.29a8,8,0,1,0,12.92,9.42ZM208,112a47.81,47.81,0,0,0-16.93,3.09L214.91,156A8,8,0,1,1,201.09,164l-23.83-40.86A48,48,0,1,0,208,112ZM165.93,72H192a8,8,0,0,1,8,8,8,8,0,0,0,16,0,24,24,0,0,0-24-24H152a8,8,0,0,0-6.91,12l11.65,20H99.26L82.91,60A8,8,0,0,0,76,56H48a8,8,0,0,0,0,16H71.41L85.12,95.51,69.41,117.06a47.87,47.87,0,0,1,12.92,9.44l11.59-15.9L125.09,164A8,8,0,1,0,138.91,156l-30.32-52h57.48l11.19,19.17a48.11,48.11,0,0,1,13.81-8.08Z'),
+  del: ic('M216,40H68.53a16.12,16.12,0,0,0-13.72,7.77L9.14,123.88a8,8,0,0,0,0,8.24l45.67,76.11h0A16.11,16.11,0,0,0,68.53,216H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM165.66,146.34a8,8,0,0,1-11.32,11.32L136,139.31l-18.35,18.35a8,8,0,0,1-11.31-11.32L124.69,128l-18.35-18.34a8,8,0,1,1,11.31-11.32L136,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L147.31,128Z') };
+const $ = id => document.getElementById(id);
+
+// ---- the numbers
+const U = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+const T = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante' };
+const fr = n => n === 100 ? 'cent' : n < 20 ? U[n] : n === 80 ? 'quatre-vingts' : n > 80 ? 'quatre-vingt-' + U[n - 80]
+  : (t => { const r = n - t * 10; return T[t] + (!r ? '' : r === 1 || r === 11 ? ' et ' + U[r] : '-' + U[r]); })(Math.min(6, n / 10 | 0));
+const LU = ['', 'an', 'de', 'trwa', 'katr', 'sank', 'sis', 'set', 'uit', 'nef', 'dis', 'onz', 'duz', 'trez', 'katorz', 'kanz', 'sez', 'di-set', 'diz-uit', 'diz-nef'];
+const LT = { 2: 'van', 3: 'tran', 4: 'karan', 5: 'sankan', 6: 'swasan' };
+const lee = n => n === 100 ? 'san' : n < 20 ? LU[n] : n === 80 ? 'katre-van' : n > 80 ? 'katre-van-' + LU[n - 80]
+  : (t => { const r = n - t * 10; return LT[t] + (!r ? (t === 2 ? '' : 't') : r === 1 || r === 11 ? '-te-' + LU[r] : 't-' + LU[r]); })(Math.min(6, n / 10 | 0));
+const sum = n => n > 69 && n < 80 ? `60 + ${n - 60}` : n === 80 ? '4 × 20' : n > 80 && n < 100 ? `4 × 20 + ${n - 80}` : '';
+const color = n => n < 20 ? '#6750d8' : n === 100 || n % 10 === 0 && n < 70 ? '#c97a12' : n < 70 ? n % 10 === 1 ? '#17867a' : '#d1487a' : n < 80 ? '#2f7fbd' : n < 90 ? '#2f9457' : '#8f58d6';
+
+// ---- sound: one single player, unlocked by the first tap, so the next rounds can play by themselves on iPhone
+const player = new Audio();
+let onEnd = null;
+player.onended = () => { const f = onEnd; onEnd = null; f && f(); };
+function say(k, text = fr(k), then = null) {   // recorded voice; the phone's French voice if the file does not load
+  onEnd = then; speechSynthesis.cancel(); player.src = `a/${k}.mp3`;
+  player.play().catch(e => {
+    if (e.name !== 'NotSupportedError') return;   // interrupted by another tap, or blocked: nothing to replace
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = .85; u.onend = () => player.onended(); speechSynthesis.speak(u);
+  });
+}
+const hush = () => { onEnd = null; player.pause(); speechSynthesis.cancel(); };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+const some = (a, b, n) => shuffle([...Array(b - a + 1).keys()]).slice(0, n).map(v => v + a);
+const mix = () => [...some(2, 20, 3), ...some(21, 69, 3), ...some(70, 99, 4)];   // easy first, 70 to 99 last
+
+// ---- 1. the wheel
+{
+const wheel = $('wheel'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+wheel.innerHTML = Array.from({ length: 100 }, (_, i) => i + 1).map(n => `<button class="num" data-n="${n}"><b style="color:${color(n)}">${n}</b><span><small>${sum(n)}</small><strong>${fr(n)}</strong><em>Se lee: «${lee(n)}»</em></span></button>`).join('');
+$('tens').innerHTML = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => `<button data-n="${n}" style="--c:${color(n)}">${n}</button>`).join('');
+const rows = [...wheel.children], H = () => rows[0].offsetHeight;
+let cur = 0, auto = false;
+const label = () => { $('hear').innerHTML = I.play + `Escuchar ${cur}`; $('auto').innerHTML = auto ? I.pause + 'Parar' : I.play + 'En orden'; };
+function mark(n) {
+  if (n === cur) return;
+  rows[cur - 1]?.classList.remove('on'); cur = n; rows[n - 1].classList.add('on');
+  for (const b of $('tens').children) { const on = +b.dataset.n === [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 1].find(t => t <= n); if (on && !b.classList.contains('on')) $('tens').scrollTo({ left: b.offsetLeft - $('tens').clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); b.classList.toggle('on', on); }
+  label();
+}
+const go = (n, smooth = true) => wheel.scrollTo({ top: (n - 1) * H(), behavior: smooth && !still ? 'smooth' : 'instant' });
+const stop = () => { if (auto) { auto = false; hush(); label(); } };
+wheel.onscroll = () => mark(Math.min(100, Math.max(1, Math.round(wheel.scrollTop / H()) + 1)));
+wheel.onclick = e => { const b = e.target.closest('.num'); if (b) { stop(); go(+b.dataset.n); say(+b.dataset.n); } };
+$('tens').onclick = e => { const b = e.target.closest('button'); if (b) { stop(); go(+b.dataset.n, false); say(+b.dataset.n); } };
+$('hear').onclick = () => { stop(); say(cur); };
+const step = n => { if (!auto) return; go(n); say(n, fr(n), () => n < 100 ? setTimeout(step, 350, n + 1) : stop()); };
+$('auto').onclick = () => { if (auto) return stop(); auto = true; step(cur); label(); };
+window.stopAuto = stop;
+mark(1);
+}
+
+// ---- shared by the four games: 10 rounds, a score, a start button that becomes « listen again »
+function game(id, { items, ask, hear, invite }) {
+  const box = $(id), q = s => box.querySelector(s), g = { play: q('.play'), msg: q('.msg') };
+  let list = [], round = -1, score = 0, open = false, timer;
+  const go = t => q('.go').innerHTML = I.play + t, count = () => q('.score').textContent = `${score}/10`;
+  function next() {
+    if (++round === 10) {
+      g.play.innerHTML = `<div class="cheer"><div>${score === 10 ? '🎉 ¡Perfecto!' : score >= 7 ? '👏 ¡Muy bien!' : '💪 ¡Sigue así!'}<small>${score}/10</small></div></div>`;
+      g.msg.textContent = score === 10 ? '¡Lo lograste!' : '¿Otra vez?'; go('Jugar otra vez'); q('.go').hidden = false; round = -1; return;
+    }
+    open = true; g.item = list[round]; g.play.innerHTML = ''; ask(g, round);
+    if (hear) { go('Escuchar otra vez'); hear(g); } else q('.go').hidden = true;
+  }
+  g.done = (ok, html, wait = ok ? 1700 : 3000) => {   // a mistake stays longer on screen
+    if (!open) return; open = false; score += ok; count(); g.msg.innerHTML = html;
+    if (wait) timer = setTimeout(next, wait);
+  };
+  g.next = next; g.live = () => open;
+  q('.go').onclick = () => { stopAuto(); if (round >= 0) return open && hear(g); clearTimeout(timer); list = items(); score = 0; count(); next(); };
+  go('Comenzar'); count(); g.msg.textContent = invite; return g;
+}
+const show = n => `${n} = <v>${fr(n)}</v>`;
+
+// ---- 2. hear a number, pick it among three
+{
+const near = n => {   // wrong answers that sound or look alike: 63/73, 81/91, 14/40, 36/63...
+  const c = [n + 10, n - 10, n + 1, n - 1, n > 12 && n < 17 ? (n - 10) * 10 : 0, +String(n).split('').reverse().join('')];
+  return shuffle([...new Set(c)].filter(v => v > 0 && v < 100 && v !== n)).slice(0, 2);
+};
+const g = game('g2', { invite: 'Toca «Comenzar» y escucha.', items: mix, hear: g => say(g.item),
+  ask(g, r) { g.msg.textContent = `${r + 1} de 10: ¿cuál es?`; g.play.innerHTML = shuffle([g.item, ...near(g.item)]).map(n => `<button data-n="${n}">${n}</button>`).join(''); } });
+g.play.onclick = e => {
+  const b = e.target.closest('button'); if (!b || !g.live()) return;
+  const ok = +b.dataset.n === g.item; b.className = 'no'; g.play.querySelector(`[data-n="${g.item}"]`).className = 'ok';
+  g.done(ok, (ok ? '¡Sí! ' : 'Era ') + show(g.item)); if (!ok) say(g.item);
+};
+}
+
+// ---- 3. fill in the missing letters
+{
+const GAP = { deux: 'd**x', trois: 'tr**s', quatre: '**atre', cinq: 'cin*', six: 'si*', sept: 'se*t', huit: '*uit', neuf: 'n**f', dix: 'di*', onze: 'on*e', douze: 'd**ze', treize: 'tr**ze', quatorze: '**atorze', quinze: '**inze', seize: 's**ze', vingt: 'vin**', vingts: 'vin***', trente: 'tr*nte', quarante: '**arante', cinquante: 'cin**ante', soixante: 's**xante' };
+const g = game('g3', { invite: 'Toca «Comenzar» y escucha.', items: mix, hear: g => say(g.item), ask(g, r) {
+  g.msg.textContent = `${r + 1} de 10: ¿qué letras faltan?`; g.first = true;
+  const w = fr(g.item), holes = w.split(/([ -])/).map(p => GAP[p] || p).join('');
+  g.cells = [...holes].map((c, i) => ({ c: w[i], gap: c === '*', got: null }));
+  const miss = g.cells.filter(c => c.gap).map(c => c.c);
+  g.tiles = shuffle([...miss, ...shuffle([...'aeioukzs'].filter(c => !miss.includes(c))).slice(0, 2)]);
+  g.play.innerHTML = '<div class="word"></div><div class="tiles"></div>'; draw();
+} });
+function draw(bad = []) {
+  const used = g.cells.map(c => c.got), next = g.cells.findIndex(c => c.gap && c.got === null);
+  g.play.firstChild.innerHTML = g.cells.map((c, i) => c.gap ? `<button data-c="${i}" class="cell${bad.includes(i) ? ' bad' : i === next ? ' next' : ''}" aria-label="${c.got === null ? 'falta una letra' : 'quitar ' + g.tiles[c.got]}">${c.got === null ? '' : g.tiles[c.got]}</button>` : c.c === ' ' ? ' ' : c.c + (c.c === '-' ? '<wbr>' : '')).join('');
+  g.play.lastChild.innerHTML = g.tiles.map((t, i) => `<button data-t="${i}" ${used.includes(i) ? 'disabled' : ''}>${t}</button>`).join('');
+}
+let busy = false;
+g.play.onclick = e => {
+  const b = e.target.closest('button'); if (!b || busy || !g.live()) return;
+  if (b.dataset.c) { g.cells[b.dataset.c].got = null; return draw(); }
+  g.cells.find(c => c.gap && c.got === null).got = +b.dataset.t;
+  if (g.cells.some(c => c.gap && c.got === null)) return draw();
+  const bad = g.cells.flatMap((c, i) => c.gap && g.tiles[c.got] !== c.c ? [i] : []);
+  if (!bad.length) { draw(); g.play.firstChild.classList.add('good'); return g.done(g.first, (g.first ? '¡Perfecto! ' : '¡Eso es! ') + show(g.item), 1900); }
+  g.first = false; busy = true; draw(bad); g.msg.textContent = 'Casi... corrige las letras rojas.'; say(g.item);
+  setTimeout(() => { busy = false; bad.forEach(i => g.cells[i].got = null); draw(); }, 1100);   // right letters stay, wrong ones go back
+};
+}
+
+// ---- 4. hear a price, type it
+{
+const SHOP = [[3, 'le café', 'el café', 'coffee', '#a0622d'], [15, 'le gâteau', 'el pastel', 'cake', '#d1487a'], [12, 'le fromage', 'el queso', 'cheese', '#c97a12'], [24, 'les fleurs', 'las flores', 'flower', '#d1487a'], [31, 'le livre', 'el libro', 'book', '#2f7fbd'], [46, 'le sac', 'el bolso', 'bag', '#8f58d6'], [68, 'le parfum', 'el perfume', 'perfume', '#17867a'], [75, 'la montre', 'el reloj', 'watch', '#3d4152'], [82, 'les chaussures', 'los zapatos', 'shoe', '#2f7fbd'], [99, 'le vélo', 'la bicicleta', 'bike', '#2f9457']];
+const phrase = s => `${s[1][0].toUpperCase() + s[1].slice(1)}, c'est <v>${fr(s[0])} euros</v>.`;
+let typed = '';
+const g = game('g4', { invite: 'Toca «Comenzar» y escucha.', items: () => [...shuffle(SHOP.slice(0, 5)), ...shuffle(SHOP.slice(5))], hear: g => say('p' + g.item[0], phrase(g.item).replace(/<\/?v>/g, '')), ask(g, r) {
+  typed = ''; g.msg.textContent = `${r + 1} de 10: ¿cuánto cuesta?`;
+  g.play.innerHTML = `<div class="shop"><span class="bub" style="background:${g.item[4]}">${I[g.item[3]]}</span><span><strong>${g.item[1]}</strong><small>${g.item[2]}</small></span><output></output></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'].map(k => `<button data-k="${k}" ${k === 'del' ? `aria-label="Borrar">${I.del}` : k === 'ok' ? 'class="ok">OK' : '>' + k}</button>`).join('')}</div>`; price();
+} });
+const price = cls => { const o = g.play.querySelector('output'); o.textContent = (typed || '?') + ' €'; if (cls) o.className = cls; };
+g.play.onclick = e => {
+  const k = e.target.closest('.pad button')?.dataset.k; if (!k || !g.live()) return;
+  if (k === 'del') typed = typed.slice(0, -1); else if (k !== 'ok') typed = (typed + k).replace(/^0+/, '').slice(0, 3);
+  if (k !== 'ok' || !typed) return price();
+  const ok = +typed === g.item[0]; price(ok ? 'good' : 'bad');
+  g.done(ok, (ok ? '¡Sí! ' : `Eran ${g.item[0]} €. `) + phrase(g.item), ok ? 2200 : 3600); if (!ok) say('p' + g.item[0]);
+};
+}
+
+// ---- 5. say it before the bar runs out
+const flat = s => s.toLowerCase().replace(/\d+/g, d => +d > 0 && +d <= 100 ? ` ${fr(+d)} ` : d).normalize('NFD').replace(/[^a-z\d]/g, '').replace(/vingts/g, 'vingt');   // « 72 », « 60 12 » and « soixante-douze » become the same thing
+const ALIKE = { 1: ['une', 'hein'], 2: ['de', 'deu'], 5: ['sinq', 'saint'], 6: ['si', 'cis', 'scie'], 7: ['cet', 'cette', 'set'], 10: ['dis', 'dit'], 20: ['vin', 'vins'], 100: ['sans', 'sang', 'sent'] };   // homophones the phone may write
+const said = (n, alts) => alts.some(a => [flat(fr(n)), ...ALIKE[n] || []].includes(flat(a)));
+{
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let ear = !!SR, rec = null;
+const g = game('g5', { invite: ear ? 'Tu teléfono te escucha y te dice si está bien.' : 'Dilo en voz alta y compárate con el audio.', items: mix, ask(g, r) {
+  g.msg.textContent = `${r + 1} de 10`;
+  g.play.innerHTML = `<div class="say">${g.item}</div><div class="time"><i></i></div><div class="row mid"><button class="btn alt" data-a="talk">${ear ? I.mic + 'Decirlo' : I.play + 'Empezar'}</button></div>`;
+} });
+const buttons = h => g.play.querySelector('.row').innerHTML = h;
+const bar = s => { const i = g.play.querySelector('.time i'); i.style.transition = 'none'; i.style.width = s ? '100%' : 0; if (s) { i.offsetWidth; i.style.transition = `width ${s}s linear`; i.style.width = 0; } };
+const nextBtn = `<button class="btn alt" data-a="next">Siguiente</button>`, retry = () => `<button class="btn alt" data-a="talk">${I.mic}Otra vez</button><button class="btn alt" data-a="skip">Ver respuesta</button>`;
+const end = (ok, txt) => { g.done(ok, txt, 0); say(g.item); buttons(nextBtn); };
+function alone() {   // no speech recognition here (Instagram's browser, for instance): say it, listen, judge yourself
+  g.msg.textContent = '¡Dilo en voz alta!'; buttons(''); bar(4); const n = g.item;
+  setTimeout(() => { if (g.item !== n || !g.live()) return; g.msg.innerHTML = `${show(n)}. ¿Lo dijiste igual?`; say(n); buttons('<button class="btn alt" data-a="yes">Sí</button><button class="btn alt" data-a="no">Casi</button>'); }, 4000);
+}
+const noMic = () => { ear = false; g.msg.textContent = 'El micrófono no funciona aquí. Dilo en voz alta y compárate.'; buttons(`<button class="btn alt" data-a="talk">${I.play}Empezar</button>`); };
+function talk() {
+  hush(); stopAuto(); if (!ear) return alone();
+  const r = new SR(), n = g.item; rec = r; r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true;
+  let alts = [], err = '', ready = false, t = setTimeout(() => { if (rec === r) { rec = null; try { r.abort(); } catch {} noMic(); } }, 8000);   // some browsers have the button but never listen
+  r.onstart = r.onaudiostart = () => { if (ready) return; ready = true; clearTimeout(t); g.msg.textContent = '¡Habla ahora!'; bar(6); t = setTimeout(() => r.stop(), 6000); };   // the clock starts once the phone really listens
+  r.onresult = e => { const res = e.results[e.results.length - 1]; alts = [...new Set([...[...res].map(a => a.transcript.trim()).filter(Boolean), ...alts])]; if (res.isFinal || said(n, alts)) r.stop(); };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    clearTimeout(t); bar(0); if (rec !== r || g.item !== n || !g.live()) return; rec = null;
+    if (said(n, alts)) return end(true, '¡Bien dicho! ' + show(n));
+    if (/not-allowed|audio-capture|network|language/.test(err)) return noMic();
+    g.msg.textContent = alts.length ? `Oí «${alts[0]}».` : 'No te oí. Espera a ver «¡Habla ahora!».'; buttons(retry());
+  };
+  g.msg.textContent = 'Espera...'; buttons('');
+  try { r.start(); } catch { clearTimeout(t); rec = null; noMic(); }
+}
+g.play.onclick = e => ({ talk, next: g.next, yes: () => { g.done(true, '¡Muy bien! ' + show(g.item), 900); buttons(''); }, no: () => { g.done(false, 'Escúchalo otra vez: ' + show(g.item), 0); say(g.item); buttons(nextBtn); }, skip: () => end(false, 'Era ' + show(g.item)) })[e.target.closest('[data-a]')?.dataset.a]?.();
+}
+
+// ---- self-check: open the page with #test and look at the console
+if (location.hash === '#test') {
+  const eq = (a, b) => console.assert(a === b, a, b);
+  eq(fr(21), 'vingt et un'); eq(fr(69), 'soixante-neuf'); eq(fr(70), 'soixante-dix'); eq(fr(71), 'soixante et onze'); eq(fr(77), 'soixante-dix-sept'); eq(fr(80), 'quatre-vingts'); eq(fr(81), 'quatre-vingt-un'); eq(fr(99), 'quatre-vingt-dix-neuf'); eq(fr(30), 'trente'); eq(lee(30), 'trant'); eq(lee(71), 'swasan-te-onz');
+  for (let n = 1; n <= 100; n++) for (let m = 1; m <= 100; m++) eq(said(n, [String(m)]), n === m);
+  eq(said(72, ['60 12']), true); eq(said(80, ['quatre-vingt']), true); eq(said(90, ['80 10']), true); eq(said(71, ['Soixante et onze.']), true); eq(said(100, ['sans']), true); eq(said(63, ['soixante-treize']), false);
+  console.log('self-check done');
+}
+</script>
+</body></html>
