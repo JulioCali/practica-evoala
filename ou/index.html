@@ -11,8 +11,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
 main{max-width:620px;margin:auto;padding:0 16px 48px}
-h1,h2{line-height:1.12;margin:0}h2{font-size:28px;margin:18px 0 6px}h2:focus{outline:none}
-p{margin:0 0 12px}.mute{color:var(--mute)}
+h1,h2{line-height:1.12;margin:0}h2{font-size:clamp(22px,6.4vw,28px);margin:10px 0 4px}h2:focus{outline:none}
+p{margin:0 0 12px}#box>p{margin:0;line-height:1.4}.mute{color:var(--mute)}
 v{color:var(--vt)}y{color:var(--o)}q{color:var(--p);quotes:none}
 [hidden]{display:none!important}
 button{font:inherit;font-weight:600;border:0;cursor:pointer;color:inherit;background:none;min-height:44px;border-radius:999px;touch-action:manipulation}
@@ -31,32 +31,32 @@ svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .tick{position:absolute;top:-8px;right:-4px;width:32px;height:32px;border-radius:50%;background:#23824d;color:#fff;display:grid;place-items:center;border:3px solid var(--bg)}
 .party{background:var(--card);border:2px solid var(--line);border-radius:26px;overflow:hidden;text-align:center;margin-top:22px}.party img{width:100%;display:block}.party div{padding:14px 18px 18px}
 /* room */
-.back{margin:10px 0 10px -10px;padding:6px 14px 6px 10px;color:var(--vt);display:inline-flex;align-items:center;gap:6px}
-.pic{width:100%;height:clamp(170px,46vw,290px);object-fit:cover;object-position:50% 100%;border-radius:26px;display:block}
-.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-.word{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 6px;min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
-.word img{width:64px;height:64px;margin-bottom:6px}.word strong{font-size:22px}.word small{color:var(--mute);font-weight:500;font-size:15px}
-.word.shut{background:var(--v);border-color:var(--v);color:#fff}.word.shut svg{width:44px;height:44px}
+.back{margin:2px 0 2px -10px;padding:6px 14px 6px 10px;color:var(--vt);display:inline-flex;align-items:center;gap:6px}
+.pic{width:100%;height:clamp(76px,16svh,190px);object-fit:cover;object-position:50% 90%;border-radius:22px;display:block}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.words .btn{grid-column:span 2;border-radius:18px}
+.word{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:4px;min-height:clamp(70px,12.5svh,130px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.word img{width:clamp(28px,5.4svh,64px);height:auto;margin-bottom:2px}.word strong{font-size:18px;line-height:1.15}.word small{color:var(--mute);font-weight:500;font-size:14px;line-height:1.2}
+.word.shut{background:var(--v);border-color:var(--v);color:#fff}.word.shut svg{width:36px;height:36px}
 .on{animation:pulse .7s}@keyframes pulse{50%{transform:scale(1.05)}}
-.dots{display:flex;gap:6px;margin:14px 0}.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.dots .y{background:#3fae6a}.dots .n{background:#e0628c}.dots .c{background:var(--v)}
-.stage{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:18px 14px;text-align:center;min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.ear{width:96px;height:96px;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center}.ear svg{width:50px;height:50px}
+.dots{display:flex;gap:6px;margin:10px 0}.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.dots .y{background:#3fae6a}.dots .n{background:#e0628c}.dots .c{background:var(--v)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:12px 14px;text-align:center;min-height:178px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ear{width:84px;height:84px;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center}.ear svg{width:50px;height:50px}
 .ears{display:flex;gap:22px;justify-content:center}.ear,.chip,.mem button{transition:box-shadow .2s,background .2s}.ear{font-size:42px;font-weight:700}
 .lit{animation:shine .6s infinite alternate;box-shadow:0 0 0 6px #ffd28a,0 0 26px 8px #eea33f}.ear.lit{background:#eea33f;color:#272936}@keyframes shine{to{transform:scale(1.08)}}
 .dash{display:inline-block;width:1.5em;border-bottom:5px solid var(--vt);margin:0 5px}
 .gap{font-size:46px;font-weight:700;line-height:1.1}
 .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.chip{display:flex;flex-direction:column;align-items:center;border-radius:20px;padding:4px 14px;line-height:1.25}.chip img{width:68px;height:68px}.chip strong{font-size:26px}.chip small{color:var(--mute);font-weight:500;font-size:15px}
-.msg{min-height:30px;margin:12px 0;font-weight:600;font-size:18px;text-align:center}.good{color:var(--g)}.bad{color:var(--p)}
-.opts{display:flex;gap:10px}.opts button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 4px;font-size:clamp(17px,4.8vw,22px);min-height:62px}
+.msg{min-height:28px;margin:8px 0;line-height:1.3;font-weight:600;font-size:18px;text-align:center}.good{color:var(--g)}.bad{color:var(--p)}
+.opts{display:flex;gap:10px}.opts button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:8px 4px;font-size:clamp(17px,4.8vw,22px);min-height:54px}
 .opts button:disabled{cursor:default}.opts .ok{background:#23824d;border-color:#23824d;color:#fff}.opts .no{background:#c93a6a;border-color:#c93a6a;color:#fff}.ok *,.no *{color:inherit}
-.go{display:flex;justify-content:center;margin-top:14px}.go .btn{width:100%}
-.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.mem>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mem b{grid-column:1/-1;text-align:center}.mem>div:first-child button:not(.up){background:#2f7fb8;border-color:#2f7fb8}
-.mem button{aspect-ratio:1/1.06;border-radius:20px;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(13px,3.7vw,19px);line-height:1.2;padding:2px;border:3px solid var(--v)}
-.mem button svg{width:36px;height:36px}.mem .up{background:var(--card);color:var(--ink)}.mem .up svg{color:var(--vt)}.mem .hit{border-color:#3fae6a}.mem img{width:58%}
-.ph{font-size:clamp(26px,7.4vw,36px);font-weight:700;line-height:1.3}
-.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row .btn{flex:1;padding:12px 10px;white-space:nowrap}
+.go{display:flex;gap:10px;justify-content:center;margin-top:10px}.go .btn{flex:1;padding-inline:12px}
+.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}.mem>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mem b{grid-column:1/-1;text-align:center}.mem>div:first-child button:not(.up){background:#2f7fb8;border-color:#2f7fb8}
+.mem button{height:clamp(62px,11.5svh,104px);border-radius:20px;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(13px,3.7vw,19px);line-height:1.2;padding:2px;border:3px solid var(--v)}
+.mem button svg{width:36px;height:36px}.mem .up{background:var(--card);color:var(--ink)}.mem .up svg{color:var(--vt)}.mem .hit{border-color:#3fae6a}.mem img{height:56%}
+.ph{font-size:clamp(23px,6.6vw,34px);font-weight:700;line-height:1.25}.sub{line-height:1.35}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.row .btn{flex:1;padding:12px 10px;white-space:nowrap}
 .rec{background:#c93a6a!important;color:#fff!important}
-.note{display:block;font-size:44px;color:var(--vt)}.ok-w{color:var(--g)}.miss{color:var(--mute);text-decoration:underline wavy #e0628c}
+.note{font-size:40px;font-weight:700;line-height:1;color:var(--vt)}.ok-w{color:var(--g)}.miss{color:var(--mute);text-decoration:underline wavy #e0628c}
 footer{text-align:center;margin-top:36px}footer a{color:var(--vt);font-weight:700;display:inline-block;padding:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -123,6 +123,7 @@ function quiz(box, n, intro, make, go) {
   const listen = () => { $('.msg', box).textContent = q.ask; $('.msg', box).className = 'msg'; say(q.play, { light: i => box.querySelectorAll('.ear')[i] }); };
   const reveal = () => say(q.play, { light: (i, k) => $(`[data-say="${k}"]`, box) });
   function ask() {
+    $('p', box).hidden = true;   // the rule was read before «Comenzar»; the question says it again
     q = qs[res.length]; open = true; dots(); const two = Array.isArray(q.play);
     $('.stage', box).innerHTML = (q.gap ? `<div class="gap" lang="fr">${q.gap}</div>` : '') + `<div class="ears">${[q.play].flat().map((_, i) => `<button class="ear" data-i="${i}" aria-label="Escuchar${two ? ` el sonido ${i + 1}` : ''}">${two ? i + 1 : I.ear}</button>`).join('')}</div><button class="btn alt" data-re>${I.sound}Escuchar otra vez</button>`;
     $('.opts', box).innerHTML = q.opts.map(o => `<button data-o="${o[0]}">${o[1]}</button>`).join(''); $('.go', box).innerHTML = '';
@@ -156,12 +157,12 @@ const GAMES = [
   // 1. ten little doors: the sound comes first, then the word
   (box, n) => {
     const seen = new Set();
-    box.innerHTML = `<p class="mute">Toca una puerta: oyes la palabra y la descubres. Repítela en voz alta, con los labios como para dar un beso.</p><div class="words">${OU.map((k, i) => `<button class="word shut" data-k="${k}" aria-label="Puerta ${i + 1}">${I.door}</button>`).join('')}</div><div class="go"></div>`;
+    box.innerHTML = `<p class="mute">Toca una puerta: oyes la palabra y la descubres. Repítela en voz alta, con los labios como para dar un beso.</p><div class="words">${OU.map((k, i) => `<button class="word shut" data-k="${k}" aria-label="Puerta ${i + 1}">${I.door}</button>`).join('')}</div>`;
     box.onclick = e => {
       const b = e.target.closest('.word'); if (!b) return; const k = b.dataset.k; say(k);
       if (!seen.has(k)) { b.classList.remove('shut'); b.setAttribute('aria-label', `${plain(k)}, ${W[k][1]}. Escuchar otra vez`); b.innerHTML = `<img src="img/i-${k}.webp" alt=""><strong lang="fr">${W[k][0]}</strong><small>${W[k][1]}</small>`; }
       seen.add(k); b.classList.remove('on'); b.offsetWidth; b.classList.add('on');
-      if (seen.size === OU.length) { finish(n); $('.go', box).innerHTML = nextDoor(n); }
+      if (seen.size === OU.length && !$('[data-n]', box)) { finish(n); $('.words', box).insertAdjacentHTML('beforeend', nextDoor(n)); }
     };
   },
   // 2. same or different
@@ -188,7 +189,7 @@ const GAMES = [
       if (cards[0][up[0]] === cards[1][up[1]]) {
         const pair = [card(0, up[0]), card(1, up[1])]; pair.forEach(x => x.className = 'up hit'); up = [null, null]; left--; hear();
         $('.msg', box).textContent = `¡Sí! ${plain(k)} = ${W[k][1]}`; $('.msg', box).className = 'msg good';
-        if (!left) { finish(n); $('.msg', box).textContent = `¡Las 6 parejas en ${tries} intentos!`; $('.go', box).innerHTML = nextDoor(n); $('.go', box).insertAdjacentHTML('beforebegin', '<div class="opts"><button data-again>Otra vez</button></div>'); }
+        if (!left) { finish(n); $('.msg', box).textContent = `¡Las 6 parejas en ${tries} intentos!`; $('.go', box).innerHTML = '<button class="btn alt" data-again>Otra vez</button>' + nextDoor(n); }
       } else { $('.msg', box).textContent = ''; wait = setTimeout(shut, 1900); }
     };
   },
@@ -206,12 +207,9 @@ const GAMES = [
     const step = () => {
       hush(); stopMic(); const last = s === TW.length - 1; if (last) finish(n);
       box.innerHTML = `<p class="mute">La frase crece poco a poco. Escúchala, dila, y te doy tu nota.</p><div class="dots">${TW.map((_, i) => `<i class="${i < s ? 'y' : i === s ? 'c' : ''}"></i>`).join('')}</div>
-      <div class="stage"><div class="ph" lang="fr">${TW[s][0]}</div><div class="mute">${TW[s][1]}</div></div>
-      <div class="row"><button class="btn" data-r="1">${I.sound}Escuchar</button><button class="btn alt" data-r=".75">Más lento</button></div>
-      <div class="row"><button class="btn mic" id="mark">${I.mic}Decir la frase</button></div>
-      <div class="msg" aria-live="polite">${s ? '' : 'Tu teléfono pedirá permiso para usar el micrófono. Toca «Permitir».'}</div><div class="stage ph" id="res" hidden></div>
-      <div class="go">${last ? nextDoor(n) : '<button class="btn" data-more>Agregar una palabra</button>'}</div>`;
-      if (s === 3) $('[data-more]', box).textContent = 'Ver la frase completa';
+      <div class="stage"><div class="note" id="note" hidden></div><div class="ph" lang="fr">${TW[s][0]}</div><div class="sub mute" aria-live="polite">${TW[s][1]}</div></div>
+      <div class="row"><button class="btn alt" data-r="1">${I.sound}Escuchar</button><button class="btn alt" data-r=".75">Más lento</button></div>
+      <div class="row"><button class="btn" id="mark">${I.mic}Decir la frase</button>${last ? '<button class="btn alt" id="next" data-home>Terminar</button>' : '<button class="btn alt" id="next" data-more>Siguiente</button>'}</div>`;
     };
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -226,7 +224,7 @@ const GAMES = [
 // microphone
 let reco = null;
 function stopMic() { if (reco) { reco.abort(); reco = null; } }
-const tell = (box, t, c = '') => { const m = $('.msg', box); if (m) { m.textContent = t; m.className = 'msg ' + c; } };
+const tell = (box, t, c = '') => { const m = $('.sub', box); if (m) { m.textContent = t; m.className = 'sub ' + c; } };
 const OPEN = 'Aquí no puedo escucharte. Abre esta página en Safari o Chrome (menú ··· > «Abrir en el navegador»).';
 // mark out of 10: the phone's speech recognition writes what it understood, we count the words it found
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').replace(/[estdxp]+$/, '');   // silent endings do not count: court = cours, loup = loups
@@ -235,9 +233,11 @@ function score(alts, PH) {
   return alts.map(a => { const got = a.split(/[\s'’-]+/).map(norm); return PH.map(w => { const k = got.indexOf(norm(w)); if (k < 0) return false; got.splice(k, 1); return true; }); }).sort((a, b) => b.filter(Boolean).length - a.filter(Boolean).length)[0];
 }
 function result(box, alts, s) {
-  const PH = words(s), hit = score(alts, PH), v = Math.round(hit.filter(Boolean).length / PH.length * 10), R = $('#res', box); R.hidden = false;
-  R.innerHTML = `<span class="note">${v}/10</span><span lang="fr">${PH.map((w, k) => `<span class="${hit[k] ? 'ok-w' : 'miss'}">${w}</span>`).join(' ')}</span>`;
-  tell(box, v === 10 ? '¡Perfecto! Suenas muy francés.' : v >= 7 ? '¡Muy bien! Repite las palabras subrayadas.' : 'Escúchala más lento y vuelve a intentarlo.');
+  const PH = words(s), hit = score(alts, PH), v = Math.round(hit.filter(Boolean).length / PH.length * 10);
+  $('#note', box).hidden = false; $('#note', box).textContent = `${v}/10`;
+  $('.ph', box).innerHTML = PH.map((w, k) => `<span class="${hit[k] ? 'ok-w' : 'miss'}">${w}</span>`).join(' ');
+  $('#next', box).classList.toggle('alt', v < 7); $('#mark', box).classList.toggle('alt', v >= 7);   // the button to press next stands out
+  tell(box, v === 10 ? '¡Perfecto! Suenas muy francés.' : v >= 7 ? '¡Muy bien! Repite lo subrayado.' : 'Escúchala más lento y vuelve a intentarlo.');
 }
 function mark(box, s) {
   if (reco) return reco.stop();   // a second tap ends the sentence
@@ -248,9 +248,9 @@ function mark(box, s) {
   r.onspeechstart = () => { heard = true; };
   r.onresult = e => { const all = [...e.results], z = all[all.length - 1], before = all.slice(0, -1).map(x => x[0].transcript).join(' '); alts.push(...[...z].map(a => `${before} ${a.transcript}`.trim()).filter(Boolean)); if (z.isFinal) r.stop(); };   // interim guesses are kept: iPhone often ends without a final one
   r.onerror = e => { err = e.error; };
-  r.onend = () => { clearTimeout(r.t); if (reco !== r) return; reco = null; if (!btn.isConnected) return; btn.classList.remove('rec'); btn.innerHTML = I.mic + 'Decirla otra vez';
+  r.onend = () => { clearTimeout(r.t); if (reco !== r) return; reco = null; if (!btn.isConnected) return; btn.classList.remove('rec'); btn.innerHTML = I.mic + 'Otra vez';
     alts.length ? result(box, alts, s) : tell(box, err === 'not-allowed' || err === 'service-not-allowed' ? 'Falta el permiso del micrófono. Actívalo en los ajustes de esta página, o ábrela en Safari o Chrome. En iPhone, activa también el Dictado: Ajustes > General > Teclado.' : err === 'network' ? 'El teléfono necesita internet para escucharte.' : heard ? 'Te oí, pero el teléfono no reconoció la frase. Prueba otra vez.' : 'No te oí. Espera a ver «¡Habla ahora!».', 'bad'); };
-  try { r.start(); btn.classList.add('rec'); $('#res', box).hidden = true; tell(box, 'Espera...'); r.t = setTimeout(() => r.stop(), 10000); } catch { reco = null; tell(box, OPEN, 'bad'); }
+  try { r.start(); btn.classList.add('rec'); btn.classList.remove('alt'); $('#note', box).hidden = true; $('.ph', box).innerHTML = TW[s][0]; tell(box, 'Espera... Si tu teléfono pide permiso para el micrófono, toca «Permitir».'); r.t = setTimeout(() => r.stop(), 10000); } catch { reco = null; tell(box, OPEN, 'bad'); }
 }
 window.__t = { score, words, W, blobs };   // used by the self-test
 
