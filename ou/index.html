@@ -18,7 +18,7 @@ v{color:var(--vt)}y{color:var(--o)}q{color:var(--p);quotes:none}
 button{font:inherit;font-weight:600;border:0;cursor:pointer;color:inherit;background:none;min-height:44px;border-radius:999px;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #eea33f;outline-offset:2px}
 .btn{background:var(--v);color:#fff;padding:12px 24px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.alt{background:var(--vl);color:var(--vt)}
+.btn:disabled{opacity:.75;cursor:default}.btn.alt{background:var(--vl);color:var(--vt)}
 svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .hero{background:var(--v);color:#fff;padding:22px 16px 26px;text-align:center;border-radius:0 0 36px 36px}
 .hero img{width:104px;display:block;margin:0 auto 6px}
@@ -223,7 +223,8 @@ const GAMES = [
 
 // microphone
 let reco = null;
-function stopMic() { if (reco) { reco.abort(); reco = null; } }
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function stopMic() { if (reco) reco.off = true; }   // the session ends by itself: see mark()
 const tell = (box, t, c = '') => { const m = $('.sub', box); if (m) { m.textContent = t; m.className = 'sub ' + c; } };
 const OPEN = 'Aquí no puedo escucharte. Abre esta página en Safari o Chrome (menú ··· > «Abrir en el navegador»).';
 // mark out of 10: the phone's speech recognition writes what it understood, we count the words it found
@@ -239,18 +240,37 @@ function result(box, alts, s) {
   $('#next', box).classList.toggle('alt', v < 7); $('#mark', box).classList.toggle('alt', v >= 7);   // the button to press next stands out
   tell(box, v === 10 ? '¡Perfecto! Suenas muy francés.' : v >= 7 ? '¡Muy bien! Repite lo subrayado.' : 'Escúchala más lento y vuelve a intentarlo.');
 }
+// iPhone (WebKit bug 321436): after a sound has played, or once a session was cut with stop() or abort(), Safari can go deaf with no event at all.
+// So: never cut a session, make the phone speak just before listening, and give up by ourselves if nothing comes.
+let deaf = 0;
 function mark(box, s) {
-  if (reco) return reco.stop();   // a second tap ends the sentence
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return tell(box, OPEN, 'bad');
-  hush(); const btn = $('#mark', box), r = reco = new SR(); r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true; let alts = [], err = '', heard = false;
-  r.onstart = r.onaudiostart = () => { if (reco === r) { tell(box, '¡Habla ahora!'); btn.innerHTML = I.stop + 'Terminé'; } };   // Android needs a moment after the tap
+  if (reco) return reco.off && tell(box, 'Un momento... Toca otra vez en unos segundos.');
+  hush(); const btn = $('#mark', box), sounds = box.querySelectorAll('[data-r]'), r = reco = new SR(); r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true; r.continuous = false;
+  let alts = [], err = '', heard = false, over = false, t = 0;
+  const wait = ms => { clearTimeout(t); t = setTimeout(finish, ms); };
+  const finish = () => {
+    if (over) return; over = true; clearTimeout(t); if (reco === r) reco = null;
+    if (r.off || !btn.isConnected) return;
+    btn.disabled = false; btn.classList.remove('rec'); btn.innerHTML = I.mic + 'Otra vez'; sounds.forEach(b => b.disabled = false);
+    if (alts.length) { deaf = 0; return result(box, alts, s); }
+    deaf = heard ? 0 : deaf + 1;
+    tell(box, err === 'not-allowed' || err === 'service-not-allowed' ? 'Falta el permiso del micrófono. Actívalo en los ajustes de esta página, o ábrela en Safari o Chrome. En iPhone, activa también el Dictado: Ajustes > General > Teclado.' : err === 'network' ? 'El teléfono necesita internet para escucharte.' : heard ? 'Te oí, pero el teléfono no reconoció la frase. Prueba otra vez.' : deaf > 1 && IOS ? 'Safari dejó de escuchar. Cierra Safari por completo, vuelve a abrir la página y prueba otra vez.' : 'No te oí. Toca «Otra vez» y habla después de «¡Habla ahora!».', 'bad');
+  };
+  r.onstart = r.onaudiostart = () => { if (over) return; wait(12000); if (r.off || !btn.isConnected) return; tell(box, '¡Habla ahora!'); btn.innerHTML = I.mic + 'Te escucho...'; };   // Android needs a moment after the tap
   r.onspeechstart = () => { heard = true; };
-  r.onresult = e => { const all = [...e.results], z = all[all.length - 1], before = all.slice(0, -1).map(x => x[0].transcript).join(' '); alts.push(...[...z].map(a => `${before} ${a.transcript}`.trim()).filter(Boolean)); if (z.isFinal) r.stop(); };   // interim guesses are kept: iPhone often ends without a final one
+  r.onresult = e => { const all = [...e.results], z = all[all.length - 1], before = all.slice(0, -1).map(x => x[0].transcript).join(' '); alts.push(...[...z].map(a => `${before} ${a.transcript}`.trim()).filter(Boolean)); if (z.isFinal && alts.length) finish(); else wait(4000); };   // interim guesses are kept: iPhone often ends without a final one
   r.onerror = e => { err = e.error; };
-  r.onend = () => { clearTimeout(r.t); if (reco !== r) return; reco = null; if (!btn.isConnected) return; btn.classList.remove('rec'); btn.innerHTML = I.mic + 'Otra vez';
-    alts.length ? result(box, alts, s) : tell(box, err === 'not-allowed' || err === 'service-not-allowed' ? 'Falta el permiso del micrófono. Actívalo en los ajustes de esta página, o ábrela en Safari o Chrome. En iPhone, activa también el Dictado: Ajustes > General > Teclado.' : err === 'network' ? 'El teléfono necesita internet para escucharte.' : heard ? 'Te oí, pero el teléfono no reconoció la frase. Prueba otra vez.' : 'No te oí. Espera a ver «¡Habla ahora!».', 'bad'); };
-  try { r.start(); btn.classList.add('rec'); btn.classList.remove('alt'); $('#note', box).hidden = true; $('.ph', box).innerHTML = TW[s][0]; tell(box, 'Espera... Si tu teléfono pide permiso para el micrófono, toca «Permitir».'); r.t = setTimeout(() => r.stop(), 10000); } catch { reco = null; tell(box, OPEN, 'bad'); }
+  r.onend = finish;
+  const listen = () => {
+    if (r.off) return finish();
+    try { r.start(); wait(45000); } catch { finish(); }   // the first time, the person needs time to allow the microphone
+  };
+  btn.disabled = true; btn.classList.add('rec'); btn.classList.remove('alt'); btn.innerHTML = I.mic + 'Espera...'; sounds.forEach(b => b.disabled = true);
+  $('#note', box).hidden = true; $('.ph', box).innerHTML = TW[s][0]; tell(box, 'Si tu teléfono pide permiso para el micrófono, toca «Permitir».');
+  if (!IOS || !window.speechSynthesis) return listen();
+  let once = false; const go = () => { if (!once) { once = true; listen(); } }, u = new SpeechSynthesisUtterance('Te escucho'); u.lang = 'es-MX'; u.onend = u.onerror = go; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(go, 2500);
 }
 window.__t = { score, words, W, blobs };   // used by the self-test
 
