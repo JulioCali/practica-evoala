@@ -50,7 +50,7 @@ svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .opts{display:flex;gap:10px}.opts button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 4px;font-size:clamp(17px,4.8vw,22px);min-height:62px}
 .opts button:disabled{cursor:default}.opts .ok{background:#23824d;border-color:#23824d;color:#fff}.opts .no{background:#c93a6a;border-color:#c93a6a;color:#fff}.ok *,.no *{color:inherit}
 .go{display:flex;justify-content:center;margin-top:14px}.go .btn{width:100%}
-.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.mem>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mem b{grid-column:1/-1;text-align:center}.mem>div+div button:not(.up){background:#2f7fb8;border-color:#2f7fb8}
+.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.mem>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mem b{grid-column:1/-1;text-align:center}.mem>div:first-child button:not(.up){background:#2f7fb8;border-color:#2f7fb8}
 .mem button{aspect-ratio:1/1.06;border-radius:20px;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(13px,3.7vw,19px);line-height:1.2;padding:2px;border:3px solid var(--v)}
 .mem button svg{width:36px;height:36px}.mem .up{background:var(--card);color:var(--ink)}.mem .up svg{color:var(--vt)}.mem .hit{border-color:#3fae6a}.mem img{width:58%}
 .ph{font-size:clamp(26px,7.4vw,36px);font-weight:700;line-height:1.3}
@@ -170,10 +170,10 @@ const GAMES = [
     const same = shuffle(['loup', 'roue', 'trou', 'poule', 'bouche', 'rue', 'pull', 'roi']).slice(0, 3).map(k => [k, k]);
     return shuffle([...diff, ...same]).map(p => ({ play: p, a: p[0] === p[1] ? 'i' : 'd', opts: [['i', 'Iguales'], ['d', 'Diferentes']], ask: '¿Iguales o diferentes?', show: [...new Set(p)], tip: p[0] === p[1] ? 'Es la misma palabra.' : 'Toca cada una para comparar.' }));
   }),
-  // 3. pairs: sounds on the left, words on the right, one card of each side at a time
+  // 3. pairs: words on the left, sounds on the right, one card of each side at a time
   (box, n) => {
-    const ks = shuffle(OU).slice(0, 6), cards = [shuffle(ks), shuffle(ks)], back = [I.sound, I.q], names = ['Sonido', 'Palabra']; let up = [null, null], left = 6, tries = 0, wait = 0;
-    box.innerHTML = `<p class="mute">Toca un sonido a la izquierda y busca su palabra a la derecha.</p><div class="mem">${cards.map((c, s) => `<div><b>${names[s]}s</b>${c.map((_, i) => `<button data-s="${s}" data-i="${i}" aria-label="${names[s]} ${i + 1}">${back[s]}</button>`).join('')}</div>`).join('')}</div><div class="msg" aria-live="polite"></div><div class="go"></div>`;
+    const ks = shuffle(OU).slice(0, 6), cards = [shuffle(ks), shuffle(ks)], back = [I.q, I.sound], names = ['Palabra', 'Sonido']; let up = [null, null], left = 6, tries = 0, wait = 0;
+    box.innerHTML = `<p class="mute">Voltea una palabra a la izquierda y busca su sonido a la derecha.</p><div class="mem">${cards.map((c, s) => `<div><b>${names[s]}s</b>${c.map((_, i) => `<button data-s="${s}" data-i="${i}" aria-label="${names[s]} ${i + 1}">${back[s]}</button>`).join('')}</div>`).join('')}</div><div class="msg" aria-live="polite"></div><div class="go"></div>`;
     const card = (s, i) => $(`[data-s="${s}"][data-i="${i}"]`, box);
     const down = s => { if (up[s] === null) return; const b = card(s, up[s]); b.className = ''; b.innerHTML = back[s]; b.setAttribute('aria-label', `${names[s]} ${up[s] + 1}`); up[s] = null; };
     const shut = () => { clearTimeout(wait); down(0); down(1); };
@@ -182,8 +182,8 @@ const GAMES = [
       const b = e.target.closest('.mem button'); if (!b) return; const s = +b.dataset.s, i = +b.dataset.i, k = cards[s][i], hear = () => say(k, { light: () => b });
       if (b.matches('.hit')) return hear();
       if (up[0] !== null && up[1] !== null) shut();   // a quick player does not have to wait for the cards to turn back
-      if (up[s] === i) return s || hear();
-      down(s); up[s] = i; b.className = 'up'; if (s) { b.innerHTML = `<img src="img/i-${k}.webp" alt=""><span lang="fr">${W[k][0]}</span>`; b.setAttribute('aria-label', plain(k)); } else hear();
+      if (up[s] === i) return s && hear();
+      down(s); up[s] = i; b.className = 'up'; if (!s) { b.innerHTML = `<img src="img/i-${k}.webp" alt=""><span lang="fr">${W[k][0]}</span>`; b.setAttribute('aria-label', plain(k)); } else hear();
       if (up[0] === null || up[1] === null) return; tries++;
       if (cards[0][up[0]] === cards[1][up[1]]) {
         const pair = [card(0, up[0]), card(1, up[1])]; pair.forEach(x => x.className = 'up hit'); up = [null, null]; left--; hear();
