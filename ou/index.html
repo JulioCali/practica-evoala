@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OU = U · Práctica Evoala</title>
-<meta name="claude:search" content="Página de práctica de pronunciación francesa sobre las letras OU, que se leen U. Una casa con 6 puertas, un juego de escucha en cada sala: descubrir 10 palabras, decir si dos sonidos son iguales, memoria de sonidos, detectar OU, poner las letras que faltan entre OU, OI y U, y un trabalenguas que crece, con grabación y nota. Estilo violeta de Evoala, pensada para el celular.">
+<meta name="claude:search" content="Página de práctica de pronunciación francesa sobre las letras OU, que se leen U. Una casa con 6 puertas, un juego de escucha en cada sala: descubrir 10 palabras, decir si dos sonidos son iguales, memoria de sonidos, detectar OU, poner las letras que faltan entre OU, OI y U, y un trabalenguas que crece, que se dice al micrófono para obtener una nota. Estilo violeta de Evoala, pensada para el celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
@@ -41,14 +41,17 @@ svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
 .dots{display:flex;gap:6px;margin:14px 0}.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.dots .y{background:#3fae6a}.dots .n{background:#e0628c}.dots .c{background:var(--v)}
 .stage{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:18px 14px;text-align:center;min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .ear{width:96px;height:96px;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center}.ear svg{width:50px;height:50px}
+.ears{display:flex;gap:22px;justify-content:center}.ear,.chip,.mem button{transition:box-shadow .2s,background .2s}.ear{font-size:42px;font-weight:700}
+.lit{animation:shine .6s infinite alternate;box-shadow:0 0 0 6px #ffd28a,0 0 26px 8px #eea33f}.ear.lit{background:#eea33f;color:#272936}@keyframes shine{to{transform:scale(1.08)}}
+.dash{display:inline-block;width:1.5em;border-bottom:5px solid var(--vt);margin:0 5px}
 .gap{font-size:46px;font-weight:700;line-height:1.1}
 .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.chip{display:flex;flex-direction:column;align-items:center;border-radius:20px;padding:4px 14px;line-height:1.25}.chip img{width:68px;height:68px}.chip strong{font-size:26px}.chip small{color:var(--mute);font-weight:500;font-size:15px}
 .msg{min-height:30px;margin:12px 0;font-weight:600;font-size:18px;text-align:center}.good{color:var(--g)}.bad{color:var(--p)}
 .opts{display:flex;gap:10px}.opts button{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 4px;font-size:clamp(17px,4.8vw,22px);min-height:62px}
 .opts button:disabled{cursor:default}.opts .ok{background:#23824d;border-color:#23824d;color:#fff}.opts .no{background:#c93a6a;border-color:#c93a6a;color:#fff}.ok *,.no *{color:inherit}
 .go{display:flex;justify-content:center;margin-top:14px}.go .btn{width:100%}
-.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.mem button{aspect-ratio:1/1.06;border-radius:20px;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(15px,4.4vw,19px);line-height:1.2;padding:2px;border:3px solid var(--v)}
+.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}.mem>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mem b{grid-column:1/-1;text-align:center}.mem>div+div button:not(.up){background:#2f7fb8;border-color:#2f7fb8}
+.mem button{aspect-ratio:1/1.06;border-radius:20px;background:var(--v);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(13px,3.7vw,19px);line-height:1.2;padding:2px;border:3px solid var(--v)}
 .mem button svg{width:36px;height:36px}.mem .up{background:var(--card);color:var(--ink)}.mem .up svg{color:var(--vt)}.mem .hit{border-color:#3fae6a}.mem img{width:58%}
 .ph{font-size:clamp(26px,7.4vw,36px);font-weight:700;line-height:1.3}
 .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row .btn{flex:1;padding:12px 10px;white-space:nowrap}
@@ -79,11 +82,22 @@ const store = v => { try { if (v) localStorage.ou = JSON.stringify(v); return JS
 const done = new Set(store());
 const finish = n => { done.add(n); store([...done]); };
 
+// every sound is loaded with the page, so that it starts at once and does not depend on the network
+const blobs = {}; for (const k of [...Object.keys(W), 'p1', 'p2', 'p3', 'p4', 'p5']) fetch(`a/${k}.mp3`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { blobs[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(() => {});
 // one single player: phones only allow a sound that starts later if this same player was started by a tap
 const player = new Audio(); let turn = 0;
-const play = (src, rate = 1) => new Promise(ok => { player.onended = ok; player.onerror = ok; player.src = src; player.playbackRate = rate; player.play().catch(ok); });
-const hush = () => { turn++; player.pause(); };
-const say = async (ks, rate) => { const me = ++turn; for (const [i, k] of [ks].flat().entries()) { if (i) await new Promise(r => setTimeout(r, 450)); if (me !== turn) return; await play(`a/${k}.mp3`, rate); } };
+const play = (k, rate) => new Promise(end => { const t = setTimeout(end, 8000, false), ok = v => { clearTimeout(t); end(v); }; player.onended = () => ok(true); player.onerror = () => ok(false); player.src = blobs[k] || `a/${k}.mp3`; player.playbackRate = rate; player.play().catch(() => ok(false)); });
+const lit = els => { document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); els.forEach(e => e && e.classList.add('lit')); };
+const hush = () => { turn++; player.pause(); lit([]); };
+// says one sound or several, one after the other; light(i, k) gives the element that shines meanwhile
+const say = async (ks, { rate = 1, light } = {}) => {
+  const me = ++turn; let good = true; lit([]);
+  for (const [i, k] of [ks].flat().entries()) {
+    if (i) await new Promise(r => setTimeout(r, 500)); if (me !== turn) return;
+    lit(light ? [light(i, k)] : []); const ok = await play(k, rate); if (me !== turn) return; good = good && ok; lit([]);
+  }
+  if (!good && $('.msg')) { $('.msg').textContent = 'El sonido no salió. Toca otra vez para escucharlo.'; $('.msg').className = 'msg bad'; }
+};
 const chip = k => `<button class="chip" data-say="${k}" aria-label="Escuchar ${plain(k)}"><img src="img/i-${k}.webp" alt=""><strong lang="fr">${W[k][0]}</strong><small>${W[k][1]}</small></button>`;
 
 function hall() {
@@ -102,16 +116,17 @@ function room(n) {
 const nextDoor = n => n < 6 ? `<button class="btn" data-n="${n + 1}">Abrir la puerta ${n + 1}</button>` : `<button class="btn" data-home>Terminar</button>`;
 
 // rooms 2, 4 and 5: listen, choose, see the answer. q = { play, a, opts, show, tip }
-function quiz(box, n, intro, make) {
+function quiz(box, n, intro, make, go) {
   const qs = make(), res = []; let q, open = false;
   box.innerHTML = `<p class="mute">${intro}</p><div class="dots"></div><div class="stage"></div><div class="msg" aria-live="polite"></div><div class="opts"></div><div class="go"></div>`;
   const dots = () => $('.dots', box).innerHTML = qs.map((_, i) => `<i class="${i in res ? res[i] ? 'y' : 'n' : i === res.length ? 'c' : ''}"></i>`).join('');
-  function ask(first) {
-    q = qs[res.length]; open = true; dots();
-    $('.stage', box).innerHTML = (q.gap ? `<div class="gap" lang="fr">${q.gap}</div>` : '') + `<button class="ear" aria-label="Escuchar">${I.ear}</button>`;
-    $('.msg', box).textContent = first ? 'Toca la oreja para escuchar.' : q.ask; $('.msg', box).className = 'msg';
+  const listen = () => { $('.msg', box).textContent = q.ask; $('.msg', box).className = 'msg'; say(q.play, { light: i => box.querySelectorAll('.ear')[i] }); };
+  const reveal = () => say(q.play, { light: (i, k) => $(`[data-say="${k}"]`, box) });
+  function ask() {
+    q = qs[res.length]; open = true; dots(); const two = Array.isArray(q.play);
+    $('.stage', box).innerHTML = (q.gap ? `<div class="gap" lang="fr">${q.gap}</div>` : '') + `<div class="ears">${[q.play].flat().map((_, i) => `<button class="ear" data-i="${i}" aria-label="Escuchar${two ? ` el sonido ${i + 1}` : ''}">${two ? i + 1 : I.ear}</button>`).join('')}</div><button class="btn alt" data-re>${I.sound}Escuchar otra vez</button>`;
     $('.opts', box).innerHTML = q.opts.map(o => `<button data-o="${o[0]}">${o[1]}</button>`).join(''); $('.go', box).innerHTML = '';
-    if (!first) say(q.play);
+    listen();
   }
   function end() {
     const s = res.filter(Boolean).length; finish(n); dots();
@@ -120,18 +135,21 @@ function quiz(box, n, intro, make) {
   }
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.matches('.ear')) { say(q.play); $('.msg', box).textContent = q.ask; b.classList.remove('on'); b.offsetWidth; b.classList.add('on'); }
+    if ('start' in b.dataset) ask();
+    else if ('re' in b.dataset) listen();
+    else if (b.matches('.ear')) say([q.play].flat()[b.dataset.i], { light: () => b });
     else if (b.dataset.o && open) {
       open = false; const ok = b.dataset.o === q.a; res.push(ok); dots();
       $('.opts', box).querySelectorAll('button').forEach(x => { x.disabled = true; x.className = x.dataset.o === q.a ? 'ok' : x === b ? 'no' : ''; });
       $('.stage', box).innerHTML = `<div class="chips">${q.show.map(chip).join('')}</div>`;
       $('.msg', box).textContent = (ok ? '¡Sí! ' : 'Casi. ') + q.tip; $('.msg', box).className = 'msg ' + (ok ? 'good' : 'bad');
-      $('.go', box).innerHTML = `<button class="btn" data-next>${res.length < qs.length ? 'Siguiente' : 'Ver mi resultado'}</button>`; say(q.play);
+      $('.go', box).innerHTML = `<button class="btn" data-next>${res.length < qs.length ? 'Siguiente' : 'Ver mi resultado'}</button>`; reveal();
     }
     else if ('next' in b.dataset) { hush(); res.length < qs.length ? ask() : end(); }
-    else if ('again' in b.dataset) quiz(box, n, intro, make);
+    else if ('again' in b.dataset) quiz(box, n, intro, make, true);
   };
-  ask(true);
+  dots(); if (go) return ask();
+  $('.stage', box).innerHTML = `<button class="btn" data-start>${I.play}Comenzar</button><p class="mute" style="margin:0">Sube el volumen: el sonido sale solo.</p>`;
 }
 
 const GAMES = [
@@ -152,23 +170,23 @@ const GAMES = [
     const same = shuffle(['loup', 'roue', 'trou', 'poule', 'bouche', 'rue', 'pull', 'roi']).slice(0, 3).map(k => [k, k]);
     return shuffle([...diff, ...same]).map(p => ({ play: p, a: p[0] === p[1] ? 'i' : 'd', opts: [['i', 'Iguales'], ['d', 'Diferentes']], ask: '¿Iguales o diferentes?', show: [...new Set(p)], tip: p[0] === p[1] ? 'Es la misma palabra.' : 'Toca cada una para comparar.' }));
   }),
-  // 3. pairs: a sound and its picture
+  // 3. pairs: sounds on the left, words on the right, one card of each side at a time
   (box, n) => {
-    const ks = shuffle(OU).slice(0, 6), cards = shuffle(ks.flatMap(k => [[k, 0], [k, 1]])); let up = [], left = 6, tries = 0, wait = 0;
-    box.innerHTML = `<p class="mute">Junta cada sonido con su dibujo. Voltea dos cartas a la vez.</p><div class="mem">${cards.map((_, i) => `<button data-i="${i}" aria-label="Carta ${i + 1}">${I.q}</button>`).join('')}</div><div class="msg" aria-live="polite"></div><div class="go"></div>`;
-    const bs = [...box.querySelectorAll('.mem button')];
-    const shut = () => { clearTimeout(wait); up.forEach(i => { bs[i].className = ''; bs[i].innerHTML = I.q; bs[i].setAttribute('aria-label', `Carta ${i + 1}`); }); up = []; };
+    const ks = shuffle(OU).slice(0, 6), cards = [shuffle(ks), shuffle(ks)], back = [I.sound, I.q], names = ['Sonido', 'Palabra']; let up = [null, null], left = 6, tries = 0, wait = 0;
+    box.innerHTML = `<p class="mute">Toca un sonido a la izquierda y busca su palabra a la derecha.</p><div class="mem">${cards.map((c, s) => `<div><b>${names[s]}s</b>${c.map((_, i) => `<button data-s="${s}" data-i="${i}" aria-label="${names[s]} ${i + 1}">${back[s]}</button>`).join('')}</div>`).join('')}</div><div class="msg" aria-live="polite"></div><div class="go"></div>`;
+    const card = (s, i) => $(`[data-s="${s}"][data-i="${i}"]`, box);
+    const down = s => { if (up[s] === null) return; const b = card(s, up[s]); b.className = ''; b.innerHTML = back[s]; b.setAttribute('aria-label', `${names[s]} ${up[s] + 1}`); up[s] = null; };
+    const shut = () => { clearTimeout(wait); down(0); down(1); };
     box.onclick = e => {
       if (e.target.closest('[data-again]')) return GAMES[2](box, n);
-      const b = e.target.closest('.mem button'); if (!b) return; const i = +b.dataset.i, [k, pic] = cards[i];
-      if (b.matches('.hit')) return say(k);
-      if (up.length === 2) shut();   // a quick player does not have to wait for the cards to turn back
-      if (up.includes(i)) return pic || say(k);
-      up.push(i); b.className = 'up'; b.innerHTML = pic ? `<img src="img/i-${k}.webp" alt=""><span lang="fr">${W[k][0]}</span>` : I.sound; b.setAttribute('aria-label', pic ? plain(k) : 'Sonido');
-      if (!pic) say(k);
-      if (up.length < 2) return; tries++;
-      if (cards[up[0]][0] === cards[up[1]][0]) {
-        up.forEach(j => bs[j].className = 'up hit'); up = []; left--; if (pic) say(k);
+      const b = e.target.closest('.mem button'); if (!b) return; const s = +b.dataset.s, i = +b.dataset.i, k = cards[s][i], hear = () => say(k, { light: () => b });
+      if (b.matches('.hit')) return hear();
+      if (up[0] !== null && up[1] !== null) shut();   // a quick player does not have to wait for the cards to turn back
+      if (up[s] === i) return s || hear();
+      down(s); up[s] = i; b.className = 'up'; if (s) { b.innerHTML = `<img src="img/i-${k}.webp" alt=""><span lang="fr">${W[k][0]}</span>`; b.setAttribute('aria-label', plain(k)); } else hear();
+      if (up[0] === null || up[1] === null) return; tries++;
+      if (cards[0][up[0]] === cards[1][up[1]]) {
+        const pair = [card(0, up[0]), card(1, up[1])]; pair.forEach(x => x.className = 'up hit'); up = [null, null]; left--; hear();
         $('.msg', box).textContent = `¡Sí! ${plain(k)} = ${W[k][1]}`; $('.msg', box).className = 'msg good';
         if (!left) { finish(n); $('.msg', box).textContent = `¡Las 6 parejas en ${tries} intentos!`; $('.go', box).innerHTML = nextDoor(n); $('.go', box).insertAdjacentHTML('beforebegin', '<div class="opts"><button data-again>Otra vez</button></div>'); }
       } else { $('.msg', box).textContent = ''; wait = setTimeout(shut, 1900); }
@@ -180,71 +198,61 @@ const GAMES = [
   })),
   // 5. the missing letters
   (box, n) => quiz(box, n, 'Escucha la palabra y pon las letras que faltan.', () => shuffle([...shuffle(['trou', 'roue', 'poule', 'loup', 'jour', 'souris', 'bisou']).slice(0, 4), ...shuffle(['trois', 'roi', 'loi', 'noir']).slice(0, 2), ...shuffle(['rue', 'pull', 'mur', 'lune']).slice(0, 2)]).map(k => {
-    const a = W[k][0].match(/>(\w+)</)[1]; return { play: k, a, gap: W[k][0].replace(/<.*>/, '<span class="mute">__</span>'), opts: [['ou', '<v>ou</v>'], ['oi', '<y>oi</y>'], ['u', '<q>u</q>']], ask: '¿Qué letras faltan?', show: [k], tip: `Es «${a}». Ahora dila tú.` };
+    const a = W[k][0].match(/>(\w+)</)[1]; return { play: k, a, gap: W[k][0].replace(/<.*>/, '<span class="dash"></span>'), opts: [['ou', '<v>ou</v>'], ['oi', '<y>oi</y>'], ['u', '<q>u</q>']], ask: '¿Qué letras faltan?', show: [k], tip: `Es «${a}». Ahora dila tú.` };
   })),
   // 6. the tongue twister grows, word after word
   (box, n) => {
     let s = 0;
     const step = () => {
       hush(); stopMic(); const last = s === TW.length - 1; if (last) finish(n);
-      box.innerHTML = `<p class="mute">La frase crece poco a poco. Escúchala, grábate y compara tu voz con la nuestra.</p><div class="dots">${TW.map((_, i) => `<i class="${i < s ? 'y' : i === s ? 'c' : ''}"></i>`).join('')}</div>
+      box.innerHTML = `<p class="mute">La frase crece poco a poco. Escúchala, dila, y te doy tu nota.</p><div class="dots">${TW.map((_, i) => `<i class="${i < s ? 'y' : i === s ? 'c' : ''}"></i>`).join('')}</div>
       <div class="stage"><div class="ph" lang="fr">${TW[s][0]}</div><div class="mute">${TW[s][1]}</div></div>
       <div class="row"><button class="btn" data-r="1">${I.sound}Escuchar</button><button class="btn alt" data-r=".75">Más lento</button></div>
-      <div class="row"><button class="btn alt" id="rec">${I.mic}Grabarme</button><button class="btn alt" id="me" hidden>${I.play}Mi voz</button></div>
-      ${last ? `<div class="row"><button class="btn alt" id="mark">${I.star}Quiero mi nota</button></div>` : ''}
-      <div class="msg" aria-live="polite"></div><div class="stage ph" id="res" hidden></div>
+      <div class="row"><button class="btn mic" id="mark">${I.mic}Decir la frase</button></div>
+      <div class="msg" aria-live="polite">${s ? '' : 'Tu teléfono pedirá permiso para usar el micrófono. Toca «Permitir».'}</div><div class="stage ph" id="res" hidden></div>
       <div class="go">${last ? nextDoor(n) : '<button class="btn" data-more>Agregar una palabra</button>'}</div>`;
       if (s === 3) $('[data-more]', box).textContent = 'Ver la frase completa';
     };
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.r) { stopMic(); say('p' + (s + 1), +b.dataset.r); }
+      if (b.dataset.r) { stopMic(); say('p' + (s + 1), { rate: +b.dataset.r }); }
       else if ('more' in b.dataset) { s++; step(); say('p' + (s + 1)); }
-      else if (b.id === 'rec') record(box); else if (b.id === 'me') { turn++; play(mine); } else if (b.id === 'mark') mark(box);
+      else if (b.id === 'mark') mark(box, s);
     };
     step();
   },
 ];
 
-// microphone: record and listen to yourself. Nothing leaves the phone
-let mic = null, mine = '', reco = null;
-function stopMic() { if (mic) { mic.stop(); mic = null; } if (reco) { reco.abort(); reco = null; } }
+// microphone
+let reco = null;
+function stopMic() { if (reco) { reco.abort(); reco = null; } }
 const tell = (box, t, c = '') => { const m = $('.msg', box); if (m) { m.textContent = t; m.className = 'msg ' + c; } };
-async function record(box) {
-  if (mic) return stopMic();
-  hush(); stopMic(); const b = $('#rec', box), me = $('#me', box);
-  if (!navigator.mediaDevices || !window.MediaRecorder) return tell(box, 'Tu navegador no puede grabar. Abre la página en Chrome o Safari.', 'bad');
-  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return tell(box, 'Permite el micrófono para grabarte.', 'bad'); }
-  if (!b.isConnected || mic) return st.getTracks().forEach(t => t.stop());
-  const r = mic = new MediaRecorder(st), parts = [];
-  r.ondataavailable = e => parts.push(e.data);
-  r.onstop = () => { clearTimeout(r.t); st.getTracks().forEach(t => t.stop()); if (mic === r) mic = null; URL.revokeObjectURL(mine); mine = URL.createObjectURL(new Blob(parts, { type: r.mimeType })); if (!b.isConnected) return; b.innerHTML = I.mic + 'Otra vez'; b.classList.remove('rec'); me.hidden = false; tell(box, 'Toca «Mi voz» y luego «Escuchar». ¿Suenan igual?'); };
-  r.start(); r.t = setTimeout(() => mic === r && stopMic(), 9000); b.innerHTML = I.stop + 'Parar'; b.classList.add('rec'); tell(box, '¡Habla ahora!');
-}
+const OPEN = 'Aquí no puedo escucharte. Abre esta página en Safari o Chrome (menú ··· > «Abrir en el navegador»).';
 // mark out of 10: the phone's speech recognition writes what it understood, we count the words it found
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').replace(/[estdxp]+$/, '');   // silent endings do not count: court = cours, loup = loups
-const PH = TW[4][0].replace(/<[^>]+>|\./g, '').split(' ');
-function score(alts) {
+const words = s => TW[s][0].replace(/<[^>]+>|\./g, '').split(' ');
+function score(alts, PH) {
   return alts.map(a => { const got = a.split(/[\s'’-]+/).map(norm); return PH.map(w => { const k = got.indexOf(norm(w)); if (k < 0) return false; got.splice(k, 1); return true; }); }).sort((a, b) => b.filter(Boolean).length - a.filter(Boolean).length)[0];
 }
-function result(box, alts) {
-  const hit = score(alts), v = Math.round(hit.filter(Boolean).length / PH.length * 10), R = $('#res', box); R.hidden = false;
+function result(box, alts, s) {
+  const PH = words(s), hit = score(alts, PH), v = Math.round(hit.filter(Boolean).length / PH.length * 10), R = $('#res', box); R.hidden = false;
   R.innerHTML = `<span class="note">${v}/10</span><span lang="fr">${PH.map((w, k) => `<span class="${hit[k] ? 'ok-w' : 'miss'}">${w}</span>`).join(' ')}</span>`;
   tell(box, v === 10 ? '¡Perfecto! Suenas muy francés.' : v >= 7 ? '¡Muy bien! Repite las palabras subrayadas.' : 'Escúchala más lento y vuelve a intentarlo.');
 }
-function mark(box) {
+function mark(box, s) {
+  if (reco) return reco.stop();   // a second tap ends the sentence
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return tell(box, 'Tu navegador no da nota. Prueba con Chrome o Safari actualizado.', 'bad');
-  hush(); stopMic(); const r = reco = new SR(); r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true; let alts = [], err = '', heard = false;
-  r.onstart = r.onaudiostart = () => { if (reco === r) tell(box, '¡Habla ahora! Di la frase completa.'); };   // Android needs a moment after the tap
+  if (!SR) return tell(box, OPEN, 'bad');
+  hush(); const btn = $('#mark', box), r = reco = new SR(); r.lang = 'fr-FR'; r.maxAlternatives = 5; r.interimResults = true; let alts = [], err = '', heard = false;
+  r.onstart = r.onaudiostart = () => { if (reco === r) { tell(box, '¡Habla ahora!'); btn.innerHTML = I.stop + 'Terminé'; } };   // Android needs a moment after the tap
   r.onspeechstart = () => { heard = true; };
   r.onresult = e => { const all = [...e.results], z = all[all.length - 1], before = all.slice(0, -1).map(x => x[0].transcript).join(' '); alts.push(...[...z].map(a => `${before} ${a.transcript}`.trim()).filter(Boolean)); if (z.isFinal) r.stop(); };   // interim guesses are kept: iPhone often ends without a final one
   r.onerror = e => { err = e.error; };
-  r.onend = () => { clearTimeout(r.t); if (reco !== r) return; reco = null; if (!box.isConnected) return;
-    alts.length ? result(box, alts) : tell(box, err === 'not-allowed' || err === 'service-not-allowed' ? 'Permite el micrófono (en iPhone, activa también el Dictado: Ajustes > General > Teclado).' : err === 'network' ? 'El teléfono necesita internet para escucharte.' : heard ? 'Te oí, pero el teléfono no reconoció la frase. Prueba otra vez.' : 'No te oí. Espera a ver «¡Habla ahora!».', 'bad'); };
-  try { r.start(); tell(box, 'Espera...'); r.t = setTimeout(() => r.stop(), 10000); } catch { tell(box, 'No hay acceso al micrófono aquí.', 'bad'); }
+  r.onend = () => { clearTimeout(r.t); if (reco !== r) return; reco = null; if (!btn.isConnected) return; btn.classList.remove('rec'); btn.innerHTML = I.mic + 'Decirla otra vez';
+    alts.length ? result(box, alts, s) : tell(box, err === 'not-allowed' || err === 'service-not-allowed' ? 'Falta el permiso del micrófono. Actívalo en los ajustes de esta página, o ábrela en Safari o Chrome. En iPhone, activa también el Dictado: Ajustes > General > Teclado.' : err === 'network' ? 'El teléfono necesita internet para escucharte.' : heard ? 'Te oí, pero el teléfono no reconoció la frase. Prueba otra vez.' : 'No te oí. Espera a ver «¡Habla ahora!».', 'bad'); };
+  try { r.start(); btn.classList.add('rec'); $('#res', box).hidden = true; tell(box, 'Espera...'); r.t = setTimeout(() => r.stop(), 10000); } catch { reco = null; tell(box, OPEN, 'bad'); }
 }
-window.__t = { score, result, W };   // used by the self-test
+window.__t = { score, words, W, blobs };   // used by the self-test
 
 // navigation: each room has its address (#1 to #6), so the phone's back button returns to the doors
 document.addEventListener('click', e => {
